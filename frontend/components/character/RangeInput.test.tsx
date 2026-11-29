@@ -53,6 +53,23 @@ it("labels only every Nth stop once the numbers would collide", () => {
   expect(labelled).toBeLessThanOrEqual(15);
 });
 
+it("keeps the current value and the ends clear of the every-Nth numbers", () => {
+  // the karma-to-nuyen slider: 0–235 numbered every 19th stop, at 10. The 10
+  // used to land between 0 and 19 and the 235 just past 228, digits on digits.
+  const { container } = render(
+    <RangeInput min={0} max={235} value={10} onDraft={() => {}} onCommit={() => {}} />,
+  );
+  const numbers = [...container.querySelectorAll(".range-tick em")].map((em) =>
+    Number(em.textContent),
+  );
+  expect(numbers).toEqual(expect.arrayContaining([0, 10, 235]));
+  expect(numbers).not.toContain(19);
+  expect(numbers).not.toContain(228);
+  const sorted = [...numbers].sort((a, b) => a - b);
+  for (let i = 1; i < sorted.length; i += 1)
+    expect(sorted[i] - sorted[i - 1]).toBeGreaterThanOrEqual(19 / 2);
+});
+
 it("drafts on drag and commits on release", () => {
   const { onDraft, onCommit } = setup();
   const slider = screen.getByRole("slider");

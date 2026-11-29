@@ -142,34 +142,39 @@ export function PriorityTab({
                 )}
               </select>
             </label>
-            <HelpTip
-              label={ui("help.open", { label: ui("prio.karmaSliderLabel") })}
-              lines={[
-                {
-                  label: ui("help.prio.nuyenRate", {
-                    rate: (d.karma_chargen?.nuyen_per_karma || 2000).toLocaleString(),
-                  }),
-                },
-                { label: ui("help.prio.nuyenOneWay") },
-              ]}
-            >
-              <label>
+            {/* The help sits on the heading only: wrapped around the slider too,
+                HelpTip's inline-flex shrank the track to a few hundred pixels
+                and its 236 stops' numbers ran together. Not a <label>, which
+                would point at the "?" button rather than the slider; the slider
+                carries its own name. */}
+            <div>
+              <HelpTip
+                label={ui("help.open", { label: ui("prio.karmaSliderLabel") })}
+                lines={[
+                  {
+                    label: ui("help.prio.nuyenRate", {
+                      rate: (d.karma_chargen?.nuyen_per_karma || 2000).toLocaleString(),
+                    }),
+                  },
+                  { label: ui("help.prio.nuyenOneWay") },
+                ]}
+              >
                 {ui("prio.karmaSlider", {
                   k: ch.karma_nuyen || 0,
                   nuyen: (
                     (ch.karma_nuyen || 0) * (d.karma_chargen?.nuyen_per_karma || 2000)
                   ).toLocaleString(),
                 })}
-                <RangeInput
-                  min={0}
-                  max={d.karma_chargen?.nuyen_karma_max ?? 235}
-                  value={ch.karma_nuyen || 0}
-                  label={ui("prio.karmaSliderLabel")}
-                  onDraft={(value) => setCharacter({ ...ch, karma_nuyen: value })}
-                  onCommit={(value) => patch({ karma_nuyen: value })}
-                />
-              </label>
-            </HelpTip>
+              </HelpTip>
+              <RangeInput
+                min={0}
+                max={d.karma_chargen?.nuyen_karma_max ?? 235}
+                value={ch.karma_nuyen || 0}
+                label={ui("prio.karmaSliderLabel")}
+                onDraft={(value) => setCharacter({ ...ch, karma_nuyen: value })}
+                onCommit={(value) => patch({ karma_nuyen: value })}
+              />
+            </div>
             {d.karma_chargen ? (
               <div className="muted" style={{ display: "grid", gap: 4 }}>
                 <div>
