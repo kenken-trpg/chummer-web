@@ -129,8 +129,11 @@
       figure {
         margin: 20px 0 8px;
       }
+      /* never wider than the shot itself: a 320px sidebar stretched to the
+         column read as a blurry strip several screens tall */
       figure img {
-        width: 100%;
+        width: auto;
+        max-width: 100%;
         height: auto;
         display: block;
         border: 1px solid var(--line);
@@ -265,6 +268,10 @@
             保存／読込／共有リンク／書き出し／作成完了（キャリア）／シート表示。
           </figcaption>
         </figure>
+
+        <p>
+          ツールバーの下には<strong>シート内容を検索</strong>の欄と、<strong>キャラクター一覧</strong>・<strong>バックアップ</strong>・<strong>編集履歴・復元</strong>・<strong>URLから読込</strong>が並びます。
+        </p>
 
         <figure>
           <img
@@ -405,6 +412,16 @@
           など）をプルダウンで選びます。
           余ったカルマは同じタブのスライダーで新円に替えられます（<strong>作成中のみ</strong>・逆方向には戻せません）。
         </p>
+        <figure>
+          <img
+            src="img/tab-priority-karma.webp"
+            alt="作成方式の枠。Karma が選ばれ、タレントのプルダウンで魔法使いを選び、カルマ→新円のスライダーを 10K（20,000 新円）にしている。下に内訳が出る"
+          />
+          <figcaption>
+            Karma
+            方式の枠。優先度表の代わりにタレントのプルダウンが出ます。スライダーで回したカルマは「新円交換」として内訳に入ります。
+          </figcaption>
+        </figure>
 
         <h3 id="lifemodules">ライフモジュールで作る</h3>
         <p>
@@ -432,6 +449,17 @@
           </li>
           <li>能力値・技能タブで入れる値は、経歴でもらった分の上に自分で買い足す分です。</li>
         </ol>
+        <figure>
+          <img
+            src="img/ui-life-modules.webp"
+            alt="ライフモジュールのパネルの Real Life の段階。追加済みの Government Agent の枠に「知覚」の超過分の欄があり、移し替え先の技能とレベル数を選べる。下の候補一覧で Bounty Hunter を選ぶと、右の詳細欄に費用・出典・説明と Add this module ボタンが出る"
+          />
+          <figcaption>
+            Real Life
+            の段階。上は追加済みの経歴で、技能の上限を超えた分は「超過分」の欄で移し替えます。下は候補の一覧で、選ぶと右に詳細が出ます。Add
+            this module を押すまで経歴は変わりません。
+          </figcaption>
+        </figure>
         <p>経歴で能力値が上限を超えたときの精算は、まだできません（作成エラーになります）。</p>
       </section>
 
@@ -745,7 +773,20 @@
         <p>
           カルマを払って等級を上げ、等級ごとにメタマジック（サブマージョンではエコー）を 1
           つ選びます。 1 等級あたりのカルマは「?」で確かめられます。
+          作成中に等級を上げると、セッティングで許可されていない限りエラーになります。ふつうは<a
+            href="#career"
+            >キャリアモード</a
+          >に入ってから上げます。
         </p>
+        <figure>
+          <img
+            src="img/tab-initiation.webp"
+            alt="キャリア中の魔法使いのイニシエーションタブ。等級のスライダーを 1 にすると等級 1 の行が出て、13 カルマと集中術が表示される。集団加入・試練・教習のチェックと、種類・メタマジックのプルダウンが並ぶ"
+          />
+          <figcaption>
+            イニシエーションタブ（キャリア中）。スライダーで等級を上げると等級ごとの行が出て、メタマジックを選びます。集団加入・試練・教習にチェックを入れると、その等級のカルマが減ります。
+          </figcaption>
+        </figure>
       </section>
 
       <section id="special">
@@ -872,11 +913,11 @@
             <source srcset="img/anim-career-still.webp" media="(prefers-reduced-motion: reduce)" />
             <img
               src="img/anim-career.webp"
-              alt="操作の動画。作成完了（キャリア）を押してキャリア中になり、サイドバーで報酬「港の倉庫」12 カルマと 6,000 新円を追加し、AGI を 1 上げ、成長／買い物の内訳を開いてカルマ消費を確かめる"
+              alt="操作の動画。作成完了（キャリア）を押して確認画面で「確認してキャリアへ移行」を押し、キャリア中になる。サイドバーで報酬「港の倉庫」12 カルマと 6,000 新円を追加し、AGI を 1 上げ、成長／買い物の内訳を開いてカルマ消費を確かめる"
             />
           </picture>
           <figcaption>
-            キャリアの流れ（動画）。作成完了 → 報酬を追加 → 能力値を上げる → 内訳を開く。
+            キャリアの流れ（動画）。作成完了 → 確認画面 → 報酬を追加 → 能力値を上げる → 内訳を開く。
           </figcaption>
         </figure>
         <ul>
@@ -973,6 +1014,17 @@
             <strong>?</strong>
             を押すと計算式と内訳が出ます（ホバー・キーボード操作・タップに対応）。
           </li>
+        </ul>
+        <figure>
+          <img
+            src="img/ui-helptip.webp"
+            alt="サイドバーの「身体/精神/社交リミット」の「?」を開いたところ。身体・精神・社交の各リミットの計算式、基本値と合計、技能テストのヒットの上限という説明が出ている"
+          />
+          <figcaption>
+            「?」を開いたところ。式と、何がいくつ足されて合計になったかが並びます。Esc・もう一度のタップ・外側のタップで閉じます。
+          </figcaption>
+        </figure>
+        <ul>
           <li>
             <strong>元に戻す / やり直し</strong> は <code>Ctrl/⌘+Z</code> と
             <code>Ctrl/⌘+Shift+Z</code>。
