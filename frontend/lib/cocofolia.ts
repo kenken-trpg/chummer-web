@@ -250,7 +250,7 @@ export function buildChatPalette(
       for (const row of MATRIX_ACTIONS) {
         const pool = Math.max(0, skillPool(row.skill) + at(row.attribute));
         out.push(
-          `${pool}B6${row.limit ? `@${persona[row.limit] ?? 0}` : ""} ${ui(row.label)}${breakdown(pool, skillFormula(row.skill, row.attribute))}`,
+          `${pool}B6@${persona[row.limit] ?? 0} ${ui(row.label)}${breakdown(pool, skillFormula(row.skill, row.attribute))}`,
         );
       }
     } else {
