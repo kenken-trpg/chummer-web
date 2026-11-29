@@ -5,7 +5,7 @@ export const MATRIX_ACTIONS: {
   name: string;
   skill: string;
   attribute: string;
-  limit: MatrixLimit | null;
+  limit: MatrixLimit;
   label: Parameters<UiFn>[0];
 }[] = [
   {
@@ -152,7 +152,7 @@ export const MATRIX_ACTIONS: {
     name: "Trace Icon",
     skill: "Computer",
     attribute: "INT",
-    limit: null,
+    limit: "dataprocessing",
     label: "vtt.matrixAction20",
   },
 ];

@@ -299,10 +299,7 @@ export function buildUdonariumPalette(
       };
       for (const row of MATRIX_ACTIONS) {
         const skill = varName(tr(row.skill));
-        mx.roll(
-          `({${A(row.attribute)}}+{${skill}}+0)B6${row.limit ? `@{${limits[row.limit]}}` : ""}`,
-          ui(row.label),
-        );
+        mx.roll(`({${A(row.attribute)}}+{${skill}}+0)B6@{${limits[row.limit]}}`, ui(row.label));
       }
       for (const skill of new Set(MATRIX_ACTIONS.map((row) => row.skill)))
         mx.def(varName(tr(skill)), skillPool(skill));

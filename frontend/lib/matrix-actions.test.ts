@@ -55,7 +55,7 @@ it("exports 21 detailed Matrix actions only when enabled, with numeric or variab
     "8B6@6",
     "9B6@6",
     "8B6@6",
-    "7B6",
+    "7B6@5",
   ]);
   expect(numeric).toContain(
     "11B6@7 強制介入する（複雑動作 / 日本語版 p.239） ［Cybercombat6＋LOG5＝11］",
@@ -71,7 +71,7 @@ it("exports 21 detailed Matrix actions only when enabled, with numeric or variab
     expect(defs.has(match[1]), match[1]).toBe(true);
   expect(variable).toContain("//Software=3");
   expect(variable).toContain("({WIL}+{Hardware}+0)B6@{ファイアウォール}");
-  expect(variable).toContain("({INT}+{Computer}+0)B6 アイコンを追跡する");
+  expect(variable).toContain("({INT}+{Computer}+0)B6@{データ処理} アイコンを追跡する");
 });
 
 it("includes detailed actions without a deck, and uses ordinary commlink limits", () => {
