@@ -122,11 +122,14 @@ try {
   };
   await open(character);
   await page.evaluate(() => document.fonts.ready);
-  const shot = async (name, locator) => {
+  // `options` go to Playwright's screenshot: a `clip` for a shot that spans
+  // more than one element, a `style` to hide what floats over one
+  const shot = async (name, locator, options = {}) => {
     await page.mouse.move(0, 0);
-    const png = locator
-      ? await locator.screenshot({ animations: "disabled" })
-      : await page.screenshot({ animations: "disabled" });
+    const png = await (locator ?? page).screenshot({
+      animations: "disabled",
+      ...options,
+    });
     await sharp(png).webp({ quality: 90 }).toFile(`${output}${name}.webp`);
     console.log(`Captured ${name}`);
   };
@@ -318,18 +321,24 @@ try {
     writeFileSync(chum5, await response.body());
   }
 
-  // Career mode: one reward, one raise, and the breakdown that prices it. The
-  // sample still has creation errors, so the switch asks first. Recorded as
-  // the third clip; the career still below is taken from where it ends.
+  // Career mode: the review before the switch, one reward, one raise, and the
+  // breakdown that prices it. Recorded as the third clip; the career still
+  // below is taken from where it ends.
   const career = motion();
   // the sheet tab is full width; the sidebar comes back on any other tab
   await tab("能力値");
   // the copy above leaves コピー ✓ up for two seconds
   await expect(page.locator(".menu-note")).toBeEmpty();
   await career.frame(1200);
-  page.once("dialog", (dialog) => void dialog.accept());
   await career.press(
     page.getByRole("button", { name: "作成完了（キャリア）", exact: true }),
+  );
+  // since #967 the switch opens a review in the page, not a confirm dialog
+  const review = page.getByRole("region", { name: "作成完了前の確認" });
+  await expect(review).toBeVisible();
+  await career.press(
+    review.getByRole("button", { name: "確認してキャリアへ移行", exact: true }),
+    1800,
   );
   await expect(
     page.getByRole("button", { name: "キャリア中", exact: true }),
@@ -487,6 +496,113 @@ try {
       await shot(`tab-${key}`);
     }
   }
+
+  // The Karma build: a talent from the pulldown instead of the table, and
+  // some of the leftover karma turned into nuyen.
+  await open(
+    await sample("カイト", "Ork", {
+      build_method: "Karma",
+      talent: "Magician",
+      tradition_id: item("traditions", "Hermetic"),
+    }),
+  );
+  await tab("優先度");
+  await page.getByRole("slider", { name: "新円に回すカルマ" }).fill("10");
+  await expect(page.getByText("カルマ→新円（10K = 20,000¥）")).toBeVisible();
+  // the slider's own help opens on focus and would cover the talent pulldown
+  await page.evaluate(() => document.activeElement?.blur());
+  await shot(
+    "tab-priority-karma",
+    page.locator(".card").filter({
+      has: page.getByRole("button", { name: "Sum to Ten", exact: true }),
+    }),
+  );
+
+  // Life modules: five stages taken (the module ids are Run Faster's), the
+  // last stage open on its overflow and on a candidate being reviewed.
+  await open(
+    await sample("Runner", "Human", {
+      build_method: "LifeModule",
+      settings: { books: ["SR5", "RF"] },
+      life_modules: [
+        "b332fa10-e0f5-43aa-bb38-52cdb0060da1",
+        "06b4cc0f-3008-4209-ac32-04614a3dc354",
+        "737d188a-85b5-47d8-91f2-39863983b464",
+        "864c49cf-b44d-4c12-b70a-22228c282f2c",
+        "3fb24f67-9d15-49d8-a598-5abbea335e8b",
+      ],
+      life_module_choices: { "0:4": "Spanish", "1:5": "Seattle Streets" },
+    }),
+  );
+  await tab("優先度");
+  const realLife = page.getByRole("group", {
+    name: "Real Life: Choose a module",
+  });
+  await realLife.getByRole("radio", { name: /Bounty Hunter/ }).check();
+  await expect(
+    page.locator(".life-stage").last().locator(".life-preview"),
+  ).toContainText("Bounty Hunter");
+  // the section tabs stick to the top and would cover the stage's heading
+  await shot("ui-life-modules", page.locator(".life-stage").last(), {
+    style: "nav.tabs { visibility: hidden; }",
+  });
+
+  // Initiation is a career purchase (in creation it is an error by default):
+  // the switch, then grade 1 and its metamagic, paid from the starting karma.
+  await open(
+    await sample("ミナ", "Human", {
+      priorities: {
+        Heritage: "E",
+        Attributes: "B",
+        Talent: "A",
+        Skills: "C",
+        Resources: "D",
+      },
+      talent: "Magician",
+      tradition_id: item("traditions", "Hermetic"),
+    }),
+  );
+  await page
+    .getByRole("button", { name: "作成完了（キャリア）", exact: true })
+    .click();
+  await page
+    .getByRole("region", { name: "作成完了前の確認" })
+    .getByRole("button", { name: "確認してキャリアへ移行", exact: true })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "キャリア中", exact: true }),
+  ).toBeVisible();
+  await tab("イニシエーション");
+  // the range input commits on key up, not on a programmatic fill
+  await page.getByRole("slider", { name: "イニシエーション等級" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.getByText(/等級 1 ・ カルマ 13/)).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "メタマジック" })
+    .selectOption(item("metamagics", "Centering"));
+  await page.evaluate(() => document.activeElement?.blur());
+  await shot("tab-initiation");
+
+  // A help opened: the sample's limits, with the formula and what adds up to
+  // each. Focus opens it at once, and the pointer moving away leaves it open.
+  await open(character);
+  await tab("能力値");
+  await page
+    .getByRole("button", { name: "身体/精神/社交リミット の説明" })
+    .focus();
+  const tip = await page.getByRole("tooltip").first().boundingBox();
+  const row = await page
+    .getByRole("button", { name: "身体/精神/社交リミット の説明" })
+    .boundingBox();
+  const left = Math.min(tip.x, row.x) - 16;
+  await shot("ui-helptip", null, {
+    clip: {
+      x: left,
+      y: row.y - 16,
+      width: 1440 - left,
+      height: tip.y + tip.height - row.y + 32,
+    },
+  });
 
   // A table's own ruleset folder, laid out the way Chummer keeps one:
   // `settings/` beside `customdata/`, with one house quality in it.
