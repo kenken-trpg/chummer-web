@@ -3,6 +3,27 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.48] — 2026-11-30
+
+### Added
+
+- **マニュアルに図を 4 枚足し、古くなっていた画面を撮り直しました**：Karma 方式のタレントとカルマ→新円のスライダー、
+  ライフモジュールの経歴パネル、イニシエーションタブ、「?」を開いたところの 4 枚です。ほかの図は、ツールバーの下に
+  検索欄やキャラクター一覧が増えた今の画面に撮り直しました。キャリアの動画は確認画面を通る今の流れにしました。
+  サイドバーのような細い図が本文の幅まで引き伸ばされ、何画面分もの縦長でぼやけて見えていたのも直しました。
+- **マニュアルの装備・キャリア・共有の節に図を 4 枚足しました**：武器にアクセサリーを付けたところ（先頭の「マトリックスで使う機器」も
+  写っています）、保管場所、キャリアへ移る前の確認画面、共有リンクを開いた読み取り専用のページです。書き出しの節には、
+  チャットパレットの「未修得技能も」「マトリックス系詳細チャットパレット」のチェックが何を足すかを書き足しました。
+
+### Fixed
+
+- **Karma 方式のカルマ→新円のスライダーの目盛りの数字が重ならないようにしました**：スライダーが「?」の枠に収められて
+  200px ほどに縮み、0〜235 の数字が潰れて読めませんでした。今は枠の幅いっぱいに伸び、「?」は見出しの横に付きます。
+  あわせて、どのスライダーでも、今の値と両端の数字が近くの目盛りの数字に重ならないようにしました（たとえば 10 と 19、
+  228 と 235）。
+- **ライフモジュールの「超過分」の欄で、移し替え先のプルダウンの初期表示を日本語にしました**：英語の「Choose an option」が
+  出ていました。この欄は日本語表示の方針（#565）なので、「選択してください」にしました。
+
 ## [0.5.47] — 2026-11-29
 
 ### Fixed
@@ -3185,7 +3206,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...HEAD
+[0.5.48]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...v0.5.48
 [0.5.47]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.46...v0.5.47
 [0.5.46]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.45...v0.5.46
 [0.5.45]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.44...v0.5.45
