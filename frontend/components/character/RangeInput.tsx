@@ -57,6 +57,14 @@ export function RangeInput({
   const stride = Math.max(1, Math.ceil((span + 1) / 13));
   const stops: number[] = [];
   for (let v = lo; v <= hi; v += 1) stops.push(v);
+  // The current value and both ends are numbered too, and they rarely fall on
+  // the stride: 10 between 0 and 19, or 235 just past 228, printed digits on
+  // top of digits. Number them first, then every Nth stop that keeps at least
+  // half a stride clear of all of them.
+  const labelled = new Set<number>();
+  for (const v of [shown, lo, hi, ...stops.filter((v) => (v - lo) % stride === 0)]) {
+    if (stride === 1 || [...labelled].every((u) => Math.abs(u - v) * 2 >= stride)) labelled.add(v);
+  }
 
   return (
     <div className="range">
@@ -83,7 +91,6 @@ export function RangeInput({
           const classes = ["range-tick"];
           if (v === shown) classes.push("here");
           if (floor !== undefined && v === floor) classes.push("floor");
-          const labelled = v === lo || v === hi || v === shown || (v - lo) % stride === 0;
           return (
             <span
               key={v}
@@ -93,7 +100,7 @@ export function RangeInput({
               style={{ left: `calc(${pct}% + (0.5 - ${pct / 100}) * var(--thumb))` }}
             >
               <i />
-              {labelled ? <em>{v}</em> : null}
+              {labelled.has(v) ? <em>{v}</em> : null}
             </span>
           );
         })}

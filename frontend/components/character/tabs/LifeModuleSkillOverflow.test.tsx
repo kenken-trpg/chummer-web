@@ -85,6 +85,12 @@ it("shows overflow and only saves an explicit legal allocation", async () => {
   await waitFor(() => expect((screen.getByRole("combobox") as HTMLSelectElement).value).toBe(""));
 });
 
+it("asks for a target in the UI language, not in the module text's English", () => {
+  setup();
+  const target = screen.getByRole("combobox", { name: "移し替え先の技能" }) as HTMLSelectElement;
+  expect(target.options[0].text).toBe("選択してください");
+});
+
 it("blocks amounts beyond the remaining source and fractional levels", () => {
   setup({ remaining: 1 });
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "navigation" } });

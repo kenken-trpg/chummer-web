@@ -203,7 +203,9 @@ export function LifeModuleSkillOverflow({
                   setSpecific("");
                 }}
               >
-                <option value="">{ui("life.pending")}</option>
+                {/* the overflow fields follow the UI language (#565), unlike the
+                    Run Faster module text around them */}
+                <option value="">{ui("common.choose")}</option>
                 {pool.candidates.map((c) => (
                   <option
                     key={c.skill_id}
