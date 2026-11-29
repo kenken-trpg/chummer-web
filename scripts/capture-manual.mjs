@@ -336,6 +336,9 @@ try {
   // since #967 the switch opens a review in the page, not a confirm dialog
   const review = page.getByRole("region", { name: "作成完了前の確認" });
   await expect(review).toBeVisible();
+  // the review opens with focus on its "?", whose help would cover the table
+  await page.evaluate(() => document.activeElement?.blur());
+  await shot("ui-career-review", review);
   await career.press(
     review.getByRole("button", { name: "確認してキャリアへ移行", exact: true }),
     1800,
@@ -603,6 +606,92 @@ try {
       height: tip.y + tip.height - row.y + 32,
     },
   });
+
+  // The gear tab past the catalogue: a pistol with accessories, two commlinks
+  // (so the picker for the one the Matrix uses shows), and two storage
+  // locations with something in each. A sample of its own, so the main one
+  // and every screen above stay as they are.
+  await open(
+    await sample("カイト", "Ork", {
+      weapons: [
+        { id: "pistol", weapon_id: item("weapons", "Ares Predator V") },
+      ],
+      weapon_accessories: [
+        {
+          accessory_id: item("weapon_accessories", "Silencer/Suppressor"),
+          parent_id: "pistol",
+          mount: "Barrel",
+        },
+        {
+          accessory_id: item("weapon_accessories", "Concealable Holster"),
+          parent_id: "pistol",
+        },
+      ],
+      commlinks: [
+        { id: "meta", gear_id: item("commlinks", "Meta Link") },
+        { id: "ikon", gear_id: item("commlinks", "Hermes Ikon") },
+      ],
+      gear_locations: [
+        { id: "car", name: "車のトランク" },
+        { id: "safehouse", name: "隠れ家" },
+      ],
+      gear: [
+        {
+          id: "medkit",
+          gear_id: item("gear", "Medkit"),
+          rating: 3,
+          location: "car",
+          qty: 1,
+        },
+        {
+          id: "credstick",
+          gear_id: item("gear", "Certified Credstick, Standard"),
+          location: "safehouse",
+          qty: 1,
+        },
+      ],
+    }),
+  );
+  await tab("装備");
+  const gearCard = page.locator(".card").filter({
+    has: page.getByRole("combobox", { name: /マトリックスで使う機器/ }),
+  });
+  await page.getByRole("button", { name: "武器", exact: true }).click();
+  const ammo = page.getByRole("combobox", { name: "弾薬を追加" });
+  await expect(ammo).toBeVisible();
+  // from the top of the card down to the owned pistol's last control: the
+  // device picker, the categories, and the accessories on the pistol
+  // boxes are relative to the viewport; a full-page clip wants page coordinates
+  const scrollY = await page.evaluate(() => window.scrollY);
+  const card = await gearCard.boundingBox();
+  const end = await ammo.boundingBox();
+  await shot("ui-gear-weapons", null, {
+    fullPage: true,
+    clip: {
+      x: card.x,
+      y: card.y + scrollY,
+      width: card.width,
+      height: end.y + end.height + 16 - card.y,
+    },
+  });
+  await page.getByRole("button", { name: "保管場所", exact: true }).click();
+  await expect(gearCard.getByText("どこにも入れていないもの")).toBeVisible();
+  await shot("ui-gear-locations", gearCard);
+
+  // The read-only page a share link opens: the link 共有リンク copies, followed.
+  await open(character);
+  await page
+    .context()
+    .grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await page.getByRole("button", { name: "共有リンク", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "コピー ✓", exact: true }),
+  ).toBeVisible();
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  await page.goto(shareUrl);
+  await expect(page.getByText("共有ビュー（読み取り専用）")).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await shot("ui-share-view");
 
   // A table's own ruleset folder, laid out the way Chummer keeps one:
   // `settings/` beside `customdata/`, with one house quality in it.
