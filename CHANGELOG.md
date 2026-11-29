@@ -3,6 +3,13 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.47] — 2026-11-29
+
+### Fixed
+
+- **マトリックス系詳細チャットパレットの「アイコンを追跡する」にデータ処理のリミットを付けました**：
+  ココフォリアとユドナリウムの両方で、ほかの 20 動作と同じく `@リミット` が付きます。
+
 ## [0.5.46] — 2026-11-19
 
 ### Changed
@@ -3178,7 +3185,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.46...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...HEAD
+[0.5.47]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.46...v0.5.47
 [0.5.46]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.45...v0.5.46
 [0.5.45]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.44...v0.5.45
 [0.5.44]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.43...v0.5.44
