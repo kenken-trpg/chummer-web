@@ -22,7 +22,7 @@
 
 # ─── 1. frontend: Next standalone bundle ─────────────────────────────────────
 # node:24-bookworm-slim
-FROM node:24-bookworm-slim@sha256:c86ecead9e55a5210ac1727de38a4ca840bf03dcaf34dc9749addbf383b1920c AS frontend
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS frontend
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 COPY scripts/retry.sh /usr/local/bin/retry
@@ -39,7 +39,7 @@ RUN mkdir -p public && npm run build
 
 # ─── 2. python deps into a venv ─────────────────────────────────────────────
 # python:3.12-bookworm
-FROM python:3.12-bookworm@sha256:a5bab0ff300f91231c2e68bf73a8a8d60762ac39ce1c50eaf6803e4c38a9062b AS pydeps
+FROM python:3.12-bookworm@sha256:5f0cc9bc924d72614831d2b1575de5d7c4114609a0d42ca60dfc2f0abca10dd6 AS pydeps
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 RUN python -m venv /opt/venv
 ENV PATH=/opt/venv/bin:$PATH
@@ -49,7 +49,7 @@ RUN retry pip install -r requirements.txt supervisor
 
 # ─── 3. bake the pinned Chummer game data ───────────────────────────────────
 # python:3.12-slim-bookworm
-FROM python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337 AS chummer
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS chummer
 WORKDIR /app/backend
 ARG CHUMMER_REF=""
 COPY backend/scripts/fetch_chummer_data.py scripts/fetch_chummer_data.py
@@ -58,7 +58,7 @@ RUN CHUMMER_REF="$CHUMMER_REF" python scripts/fetch_chummer_data.py
 
 # ─── 4. runtime ────────────────────────────────────────────────────────────
 # python:3.12-slim-bookworm (same digest as stage 3)
-FROM python:3.12-slim-bookworm@sha256:e697c81897302a4c4333bade000d98038fbb21eb064f8ee1fd42d02ebcd9d337 AS runtime
+FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS runtime
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     PATH=/opt/venv/bin:/usr/local/bin:$PATH \
