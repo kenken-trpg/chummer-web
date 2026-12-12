@@ -50,9 +50,10 @@ export function AppRows({
             {tr(app.label || app.name)}
             {app.included
               ? ` / ${ui("common.included")}`
-              : app.nuyen
+              : app.nuyen || app.free
                 ? ` / ${app.nuyen.toLocaleString()}¥`
-                : ""}{" "}
+                : ""}
+            {app.free && !app.included ? ui("gear.freePurchase") : ""}{" "}
             <button
               className="btn danger"
               onClick={() =>

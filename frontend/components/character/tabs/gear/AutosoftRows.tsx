@@ -46,7 +46,8 @@ export function AutosoftRows({
             </HelpTip>{" "}
             {tr(prog.label || prog.name)}
             {prog.rating_max > 0 ? ` R${prog.rating}` : ""}
-            {` / ${prog.nuyen.toLocaleString()}¥`}{" "}
+            {` / ${prog.nuyen.toLocaleString()}¥`}
+            {prog.free ? ui("gear.freePurchase") : ""}{" "}
             <button
               className="btn danger"
               onClick={() =>

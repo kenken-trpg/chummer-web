@@ -27,7 +27,8 @@ export function LooseAppRows({
             key={app.id}
             style={{ marginTop: 6 }}
           >
-            {tr(app.label || app.name)} / {app.nuyen.toLocaleString()}¥{" "}
+            {tr(app.label || app.name)} / {app.nuyen.toLocaleString()}¥
+            {app.free ? ui("gear.freePurchase") : ""}{" "}
             {hosts.length ? (
               <label>
                 {ui("gear.loadInto")}

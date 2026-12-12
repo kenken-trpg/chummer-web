@@ -324,6 +324,7 @@ export interface InstalledGear extends InstalledOptics {
 }
 
 export interface InstalledProgram {
+  free?: boolean;
   running?: boolean;
   /** `Variable(lo-hi)`: the range the player prices it within. */
   cost_range?: [number, number] | null;

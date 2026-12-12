@@ -28,7 +28,8 @@ from ._common import (
 def _qty(node: ET.Element) -> float:
     """`<qty>` as Chummer writes it — a decimal ("100", "2.5")."""
     try:
-        return max(0.0, float(_text(node.find("qty")) or 1))
+        qty = float(_text(node.find("qty")) or 1)
+        return max(0.0, qty) if math.isfinite(qty) else 1.0
     except ValueError:
         return 1.0
 

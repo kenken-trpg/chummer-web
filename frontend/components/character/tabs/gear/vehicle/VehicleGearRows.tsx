@@ -40,6 +40,7 @@ export function VehicleGearRows({
           {tr(acc.label || acc.name)}
           {acc.rating_max > 0 ? ` R${acc.rating}` : ""}
           {acc.included ? ` / ${ui("common.included")}` : ` / ${acc.nuyen.toLocaleString()}¥`}
+          {acc.free && !acc.included ? ui("gear.freePurchase") : ""}
           {acc.included ? null : (
             <>
               {" "}
