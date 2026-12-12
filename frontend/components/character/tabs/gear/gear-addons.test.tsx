@@ -459,6 +459,20 @@ describe("<CommlinkGear> apps on a commlink", () => {
       },
     } as never);
 
+  it("distinguishes a free purchase from a zero-price app", () => {
+    const { container } = renderPanel(
+      CommlinkGear,
+      character([
+        app("a1", "Mapsoft", "l1", { free: true, nuyen: 0 }),
+        app("a2", "Theme Music", "l2", { nuyen: 0 }),
+      ]),
+      vi.fn(),
+    );
+    const rows = container.querySelectorAll(".cyber-item");
+    expect(rows[0].textContent).toContain("0¥ / 無料購入");
+    expect(rows[1].textContent).not.toContain("無料購入");
+  });
+
   it("draws each app under its own commlink", () => {
     const { container } = renderPanel(
       CommlinkGear,

@@ -202,7 +202,8 @@ export function CyberdeckGear({ catalog, character: ch, d, tr, ui, patch }: TabP
                             prog.attribute_bonus,
                         })
                       : ""}
-                    {` / ${prog.nuyen.toLocaleString()}¥`}{" "}
+                    {` / ${prog.nuyen.toLocaleString()}¥`}
+                    {prog.free ? ui("gear.freePurchase") : ""}{" "}
                     <label>
                       <input
                         type="checkbox"

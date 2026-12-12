@@ -101,6 +101,26 @@ def test_included_gear_and_a_pick_of_zero_are_not_free() -> None:
     assert all(not row["free"] for bucket in ("gear", "commlinks") for row in state[bucket])
 
 
+def test_free_software_and_vehicle_contents_survive_round_trips() -> None:
+    xml = """
+    <gears>
+      <gear><name>Browse</name><category>Common Programs</category><cost>0</cost></gear>
+      <gear><name>Mapsoft</name><category>Software</category><cost>0</cost></gear>
+    </gears>
+    <vehicles><vehicle><name>Dodge Scoot (Scooter)</name><gears>
+      <gear><name>Medkit</name><rating>3</rating><cost>0</cost></gear>
+    </gears></vehicle></vehicles>"""
+    _, out = _load(xml)
+    restored = import_character(out.model_dump(mode="json"))
+    again = import_character(chum5_to_state(state_to_chum5(restored))[0])
+    for character in (out, restored, again):
+        for bucket, name in (("programs", "Browse"), ("apps", "Mapsoft"), ("gear", "Medkit")):
+            row = _row(character, bucket, name)
+            assert row["free"] and row["nuyen"] == 0
+        assert character.gear[0].parent_id == character.vehicles[0].id
+        assert character.derived["nuyen_spent"] == out.derived["nuyen_spent"]
+
+
 def test_free_gear_and_vehicles_survive_json_and_chummer_round_trips() -> None:
     xml = (
         "<gears><gear><name>Medkit</name><rating>3</rating><cost>0</cost><qty>1</qty></gear>"
