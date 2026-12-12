@@ -101,6 +101,12 @@ def test_included_gear_and_a_pick_of_zero_are_not_free() -> None:
     assert all(not row["free"] for bucket in ("gear", "commlinks") for row in state[bucket])
 
 
+@pytest.mark.parametrize("qty", ["inf", "1e309", "-inf", "NaN"])
+def test_nonfinite_quantity_defaults_to_one_for_free_gear(qty: str) -> None:
+    _, out = _load(f"<gears><gear><name>Medkit</name><qty>{qty}</qty><cost>0</cost></gear></gears>")
+    assert out.gear[0].qty == 1 and out.gear[0].free
+
+
 def test_free_software_and_vehicle_contents_survive_round_trips() -> None:
     xml = """
     <gears>
