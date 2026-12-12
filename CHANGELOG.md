@@ -3,6 +3,20 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.50] — 2026-12-12
+
+### Changed
+
+- **依存関係** Next.js、Python ライブラリ、Workers の型定義、CI とビルド環境を更新。
+
+- **無料品目の取り込み** Chummer の実セーブで無料の衣服と搭載品の価格を往復検証するテストを追加。
+
+### Security
+
+- **Cloudflare の開発ツール** 両 Worker の Wrangler を 4.173.1 に更新し、Miniflare が使う ws の脆弱性（GHSA-37g9-w4hg-h9qr）を解消しました。
+
+- **フロントエンドの開発環境** cross-spawn を 7.1.2、minimatch を 11.0.12、happy-dom が使う ws を 8.23.2 に更新しました。
+
 ## [0.5.49] — 2026-12-12
 
 ### Fixed
@@ -3213,7 +3227,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.50...HEAD
+[0.5.50]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...v0.5.50
 [0.5.49]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...v0.5.49
 [0.5.48]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...v0.5.48
 [0.5.47]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.46...v0.5.47

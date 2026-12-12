@@ -1,1 +1,0 @@
-- **依存関係** Next.js、Python ライブラリ、Workers の型定義、CI とビルド環境を更新。
