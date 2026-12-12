@@ -3,6 +3,13 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.49] — 2026-12-12
+
+### Fixed
+
+- **無料購入の表示** プログラム、オートソフト、アプリ、ヴィークル内の装備で、無料購入した品目に「無料購入」と表示します。
+- **装備の取り込み** セーブ内の数量が無限大などの不正な値でも、数量を 1 として読み込みを続けます。
+
 ## [0.5.48] — 2026-11-30
 
 ### Added
@@ -3206,7 +3213,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...HEAD
+[0.5.49]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...v0.5.49
 [0.5.48]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...v0.5.48
 [0.5.47]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.46...v0.5.47
 [0.5.46]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.45...v0.5.46
