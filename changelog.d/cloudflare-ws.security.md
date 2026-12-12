@@ -1,0 +1,1 @@
+- **Cloudflare の開発ツール** 両 Worker の Wrangler を 4.173.1 に更新し、Miniflare が使う ws の脆弱性（GHSA-37g9-w4hg-h9qr）を解消しました。
