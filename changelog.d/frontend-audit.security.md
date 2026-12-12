@@ -1,0 +1,1 @@
+- **フロントエンドの開発環境** cross-spawn を 7.1.2、minimatch を 11.0.10、happy-dom が使う ws を 8.23.2 に更新しました。
