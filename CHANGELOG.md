@@ -3,6 +3,12 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.51] — 2026-12-14
+
+### Fixed
+
+- **Chummer との互換性** 日本語版で保存した精霊とスプライトを読み込めるようにし、ヴィークルやドローンの搭載武器を再出力・再読込しても搭載先との関連付けを保持するよう修正しました。
+
 ## [0.5.50] — 2026-12-12
 
 ### Changed
@@ -3227,7 +3233,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.50...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.51...HEAD
+[0.5.51]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.50...v0.5.51
 [0.5.50]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...v0.5.50
 [0.5.49]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...v0.5.49
 [0.5.48]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.47...v0.5.48
