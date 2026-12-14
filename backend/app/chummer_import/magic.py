@@ -259,10 +259,12 @@ def _import_spirits(root: ET.Element, cat: CatalogDict, st: dict[str, Any], warn
     """Read bound spirits, registered sprites and adept enhancements.
 
     Chummer keeps spirits and sprites in one `<spirits>`, told apart by
-    `<type>`; a sprite's Level is its `<force>`.
+    `<type>`; a sprite's Level is its `<force>`. A row has no `<sourceid>`,
+    and Chummer running in Japanese saves its `<name>` translated
+    (マシン・スプライト), so the translated name has to resolve too.
     """
-    spirit_r = _Resolver(cat["spirits"])
-    sprite_r = _Resolver(cat["sprites"])
+    spirit_r = _Resolver(cat["spirits"], cat["translations"])
+    sprite_r = _Resolver(cat["sprites"], cat["translations"])
     spirits: list[dict[str, Any]] = []
     sprites: list[dict[str, Any]] = []
     for el in root.findall("./spirits/spirit"):
