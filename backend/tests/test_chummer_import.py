@@ -1313,15 +1313,79 @@ def test_a_mount_holding_more_than_one_gun_keeps_them_all_and_says_so() -> None:
     assert mount["weapon_install_id"] == st["weapons"][0]["id"]
 
 
+_MOUNTED_AK = b"""<character><metatype>Human</metatype><buildmethod>Priority</buildmethod>
+  <vehicles><vehicle><name>Dodge Scoot (Scooter)</name>
+    <weaponmounts><weaponmount><name>Standard [SR5]</name><category>Size</category>
+      <weapons><weapon><guid>g1</guid><name>AK-97</name><qty>1</qty>
+        <gears><gear><guid>a1</guid><name>Ammo: Regular Ammo</name><category>Ammunition</category>
+          <qty>20</qty></gear></gears>
+      </weapon></weapons>
+    </weaponmount></weaponmounts>
+  </vehicle></vehicles>
+</character>"""
+
+
+def test_a_mounted_gun_keeps_its_ammunition() -> None:
+    """The ammunition stowed in a mounted gun is read like a carried gun's."""
+    st, warnings = chum5_to_state(_MOUNTED_AK)
+    assert warnings == []
+    (weapon,) = st["weapons"]
+    (ammo,) = st["gear"]
+    assert ammo["parent_id"] == weapon["id"]
+
+
+def test_a_mounted_gun_is_written_into_its_mount_and_only_there() -> None:
+    """Chummer keeps the gun in the mount's `<weapons>` and drops anything
+    else that links the two on save. The export used to write the gun with
+    the character's weapons and name it in a `<mountedweaponname>`, so a file
+    saved again by Chummer came back with every mount empty."""
+    ch = import_character(chum5_to_state(_MOUNTED_AK)[0])
+    root = ET.fromstring(state_to_chum5(ch))
+    assert root.findall("./weapons/weapon") == []
+    (gun,) = root.findall("./vehicles/vehicle/weaponmounts/weaponmount/weapons/weapon")
+    assert gun.findtext("name") == "AK-97"
+    assert [g.findtext("name") for g in gun.findall("./gears/gear")] == ["Ammo: Regular Ammo"]
+    assert root.find(".//mountedweaponname") is None
+
+    back, warnings = chum5_to_state(ET.tostring(root))
+    assert warnings == []
+    (weapon,) = back["weapons"]
+    assert back["weapon_mounts"][0]["weapon_install_id"] == weapon["id"]
+    assert back["gear"][0]["parent_id"] == weapon["id"]
+
+
+def test_spirits_and_sprites_a_japanese_chummer_saved_are_read() -> None:
+    """Chummer running in Japanese saves a spirit's or sprite's `<name>`
+    translated, and the row has no `<sourceid>` to fall back on."""
+    xml = """<character><metatype>Human</metatype><buildmethod>Priority</buildmethod>
+      <spirits>
+        <spirit><name>マシン・スプライト</name><crittername>Purphoros</crittername><force>4</force>
+          <services>1</services><bound>True</bound><type>Sprite</type></spirit>
+        <spirit><name>大気の精霊</name><force>3</force><services>2</services><bound>True</bound>
+          <type>Spirit</type></spirit>
+      </spirits>
+    </character>""".encode()
+    st, warnings = chum5_to_state(xml)
+    assert warnings == []
+    cat = catalog()
+    (sprite,) = st["sprites"]
+    assert next(r["name"] for r in cat["sprites"] if r["id"] == sprite["sprite_id"]) == "Machine Sprite"
+    assert (sprite["level"], sprite["nickname"]) == (4, "Purphoros")
+    (spirit,) = st["spirits"]
+    assert next(r["name"] for r in cat["spirits"] if r["id"] == spirit["spirit_id"]) == "Spirit of Air"
+
+
 def test_a_gun_a_drone_came_with_stays_free_across_a_round_trip() -> None:
-    """The export marks it with the host's id in `<parentid>`, as Chummer
-    does, so the read skips it and the drone's entry grants it again."""
+    """The export puts it in its mount and marks it with the host's id in
+    `<parentid>`, as Chummer does, so the read skips it and the drone's entry
+    grants it again."""
     from app.models import GearInstall
     from tests.engine_support import BUMBLEBEE, _mundane
 
     ch = import_character(_mundane("bee", drones=[GearInstall(gear_id=BUMBLEBEE)]).model_dump())
     xml = state_to_chum5(ch)
-    (node,) = ET.fromstring(xml).findall("./weapons/weapon")
+    assert ET.fromstring(xml).findall("./weapons/weapon") == []
+    (node,) = ET.fromstring(xml).findall("./vehicles/vehicle/weaponmounts/weaponmount/weapons/weapon")
     assert _text(node.find("name")) == "Stoner-Ares M202"
     assert _text(node.find("parentid"))
     st, warnings = chum5_to_state(xml.encode() if isinstance(xml, str) else xml)

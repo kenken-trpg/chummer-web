@@ -264,55 +264,41 @@ def _ware_weapon_guid(install_id: str) -> str:
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"chummer-web:ware-weapon:{install_id}"))
 
 
+def mounted_weapons(state: CharacterState) -> dict[str, str]:
+    """Weapon row id -> the id of the mount it is bolted to.
+
+    Chummer keeps such a gun inside the mount's own `<weapons>`, not the
+    character's, and drops anything else that links the two on save — so the
+    export writes it there and only there. A mount on a vehicle the character
+    no longer has is not written, and its gun stays with the character's
+    weapons; a gun two mounts name goes in the first."""
+    vehicles = {v.id for v in [*state.vehicles, *state.drones]}
+    weapons = {w.id for w in state.weapons}
+    out: dict[str, str] = {}
+    for row in state.weapon_mounts or []:
+        if row.weapon_install_id in weapons and row.parent_id in vehicles:
+            out.setdefault(row.weapon_install_id, row.id)
+    return out
+
+
 def _export_weapons(root: ET.Element, state: CharacterState, names: _Names, ctx: _Ctx) -> None:
-    """Write weapons and their accessories."""
+    """Write weapons and their accessories — all but the mounted ones, which
+    `_emit_weapon_mounts` writes into their mount."""
     # the natural weapons the qualities wrote are already in it
     weapons = weapons_of(root)
+    emit_weapon = _weapon_writer(state, names)
+    mounted = mounted_weapons(state)
+    for w in state.weapons:
+        if w.id not in mounted:
+            emit_weapon(weapons, w)
+
     wacc_by_parent: dict[str | None, list[Any]] = {}
     for arow in state.weapon_accessories:
         wacc_by_parent.setdefault(arow.parent_id, []).append(arow)
-    # Chummer writes "None" for an accessory that takes no mount; one that
-    # wants a mount and found none keeps its empty value, and its error
-    mountless = {str(row["id"]) for row in catalog().get("weapon_accessories") or [] if not row.get("mounts")}
-    # a gun a vehicle's own entry brought with it: Chummer marks one with the
-    # host's id in `<parentid>`, and the reader skips it there because the
-    # entry grants it again
-    host_of = {
-        row.weapon_install_id: row.parent_id
-        for row in state.weapon_mounts or []
-        if row.weapon_install_id and row.parent_id
-    }
+    mountless = _mountless_accessories()
     gear_by_parent, emit_gear = _gear_writer(state, names)
     specs = ware_weapon_specs(state)
     gear_specs = {row["id"]: row for row in catalog_list("gear")}
-
-    def emit_contents(el: ET.Element, inst_id: str, loaded_ammo_id: str | None) -> None:
-        # Web extension: ammunition ownership/selection, not Chummer clips.
-        if loaded_ammo_id:
-            _sub(el, "loadedammoguid", loaded_ammo_id)
-        held = gear_by_parent.get(inst_id) or []
-        if inst_id in specs:
-            held = [g for g in held if ammo_fits_weapon(gear_specs.get(g.gear_id) or {}, specs[inst_id])]
-        if held:
-            emit_gear(_sub(el, "gears"), held)
-
-    for w in state.weapons:
-        el = _sub(weapons, "weapon")
-        # the guid a Weapon Focus's improvement names it by
-        _sub(el, "guid", w.id)
-        _sub(el, "sourceid", w.weapon_id)
-        _sub(el, "name", names["weapon"].get(w.weapon_id, ""))
-        _player_text(el, w)
-        _sub(el, "qty", w.qty)
-        if w.included:
-            _sub(el, "parentid", host_of.get(w.id, ""))
-        _sub(el, "discountedcost", "True" if w.discounted else "False")
-        if w.free:
-            _sub(el, "cost", 0)
-        _from_data(el, "weapon", w.weapon_id, included=bool(w.included))
-        emit_contents(el, w.id, w.loaded_ammo_id)
-        _emit_accessories(el, w.id, wacc_by_parent, names, mountless)
-
     for inst in [*state.cyberware, *state.bioware]:
         spec = specs.get(inst.id)
         if not spec:
@@ -329,10 +315,75 @@ def _export_weapons(root: ET.Element, state: CharacterState, names: _Names, ctx:
         for key in ("category", "type", "reach", "damage", "ap", "mode", "rc", "ammo", "accuracy", "useskill"):
             if el.find(key) is None:
                 _sub(el, key, spec.get(key) or "")
-        emit_contents(el, inst.id, inst.loaded_ammo_id)
+        _emit_weapon_contents(el, inst.id, inst.loaded_ammo_id, gear_by_parent, emit_gear, specs, gear_specs)
         _emit_accessories(el, inst.id, wacc_by_parent, names, mountless)
 
     export_metatype_weapons(weapons, state, ctx)
+
+
+def _mountless_accessories() -> set[str]:
+    """Chummer writes "None" for an accessory that takes no mount; one that
+    wants a mount and found none keeps its empty value, and its error."""
+    return {str(row["id"]) for row in catalog().get("weapon_accessories") or [] if not row.get("mounts")}
+
+
+def _emit_weapon_contents(
+    el: ET.Element,
+    inst_id: str,
+    loaded_ammo_id: str | None,
+    gear_by_parent: dict[str | None, list[Any]],
+    emit_gear: Any,
+    specs: dict[str, Any],
+    gear_specs: dict[str, Any],
+) -> None:
+    # Web extension: ammunition ownership/selection, not Chummer clips.
+    if loaded_ammo_id:
+        _sub(el, "loadedammoguid", loaded_ammo_id)
+    held = gear_by_parent.get(inst_id) or []
+    if inst_id in specs:
+        held = [g for g in held if ammo_fits_weapon(gear_specs.get(g.gear_id) or {}, specs[inst_id])]
+    if held:
+        emit_gear(_sub(el, "gears"), held)
+
+
+def _weapon_writer(state: CharacterState, names: _Names) -> Any:
+    """`emit(parent, row)`: one bought weapon, with its accessories and what
+    it holds, as a `<weapon>` under `parent` — the character's `<weapons>`, or
+    a mount's."""
+    wacc_by_parent: dict[str | None, list[Any]] = {}
+    for arow in state.weapon_accessories:
+        wacc_by_parent.setdefault(arow.parent_id, []).append(arow)
+    mountless = _mountless_accessories()
+    # a gun a vehicle's own entry brought with it: Chummer marks one with the
+    # host's id in `<parentid>`, and the reader skips it there because the
+    # entry grants it again
+    host_of = {
+        row.weapon_install_id: row.parent_id
+        for row in state.weapon_mounts or []
+        if row.weapon_install_id and row.parent_id
+    }
+    gear_by_parent, emit_gear = _gear_writer(state, names)
+    specs = ware_weapon_specs(state)
+    gear_specs = {row["id"]: row for row in catalog_list("gear")}
+
+    def emit(parent: ET.Element, w: Any) -> None:
+        el = _sub(parent, "weapon")
+        # the guid a Weapon Focus's improvement names it by
+        _sub(el, "guid", w.id)
+        _sub(el, "sourceid", w.weapon_id)
+        _sub(el, "name", names["weapon"].get(w.weapon_id, ""))
+        _player_text(el, w)
+        _sub(el, "qty", w.qty)
+        if w.included:
+            _sub(el, "parentid", host_of.get(w.id, ""))
+        _sub(el, "discountedcost", "True" if w.discounted else "False")
+        if w.free:
+            _sub(el, "cost", 0)
+        _from_data(el, "weapon", w.weapon_id, included=bool(w.included))
+        _emit_weapon_contents(el, w.id, w.loaded_ammo_id, gear_by_parent, emit_gear, specs, gear_specs)
+        _emit_accessories(el, w.id, wacc_by_parent, names, mountless)
+
+    return emit
 
 
 def _export_added_weapons(root: ET.Element, state: CharacterState) -> None:
@@ -711,6 +762,8 @@ def _export_vehicles(root: ET.Element, state: CharacterState, names: _Names, ctx
         vmod_by_parent.setdefault(vrow.parent_id, []).append(vrow)
     gear_by_parent, emit_gear = _gear_writer(state, names)
     ware_by_parent, emit_ware = _ware_writer(state, names)
+    emit_weapon = _weapon_writer(state, names)
+    mounted = mounted_weapons(state)
     for v in [*state.vehicles, *state.drones]:
         el = _sub(vehs, "vehicle")
         _sub(el, "sourceid", v.gear_id)
@@ -741,25 +794,33 @@ def _export_vehicles(root: ET.Element, state: CharacterState, names: _Names, ctx
         stowed = gear_by_parent.get(v.id)
         if stowed:
             emit_gear(_sub(el, "gears"), stowed)
-        _emit_weapon_mounts(el, state, names, v.id)
+        _emit_weapon_mounts(el, state, names, v.id, emit_weapon, mounted)
 
 
-def _emit_weapon_mounts(vehicle_el: ET.Element, state: CharacterState, names: _Names, vehicle_id: str) -> None:
+def _emit_weapon_mounts(
+    vehicle_el: ET.Element,
+    state: CharacterState,
+    names: _Names,
+    vehicle_id: str,
+    emit_weapon: Any,
+    mounted: dict[str, str],
+) -> None:
     """Write one vehicle's weapon mounts.
 
     A mount is its size plus three options (visibility, flexibility, control),
     which is how Chummer stores it: the size on the mount itself, the rest as
     `<weaponmountoption>` rows.
 
-    The gun bolted to it is not written into the mount, though Chummer would:
-    the weapon is a row in the character's own `<weapons>` here, and writing it
-    in both places would import it twice. The link travels as
-    `<mountedweaponname>` instead, which Chummer ignores.
+    The gun bolted to it goes in the mount's `<weapons>`, as Chummer keeps it,
+    and so not in the character's (`mounted_weapons`). An earlier export wrote
+    it there and named it in a `<mountedweaponname>` of its own, which Chummer
+    drops on save: a file that had been through Chummer came back with every
+    mount empty.
     """
     rows = [row for row in state.weapon_mounts if row.parent_id == vehicle_id]
     if not rows:
         return
-    weapon_names = {w.id: names["weapon"].get(w.weapon_id, "") for w in state.weapons}
+    weapons = {w.id: w for w in state.weapons}
     mounts = _sub(vehicle_el, "weaponmounts")
     for row in rows:
         el = _sub(mounts, "weaponmount")
@@ -781,5 +842,5 @@ def _emit_weapon_mounts(vehicle_el: ET.Element, state: CharacterState, names: _N
             _sub(opt, "sourceid", part_id)
             _sub(opt, "name", names["wmount"].get(part_id, ""))
             _sub(opt, "category", category)
-        if row.weapon_install_id:
-            _sub(el, "mountedweaponname", weapon_names.get(row.weapon_install_id, ""))
+        if row.weapon_install_id and mounted.get(row.weapon_install_id) == row.id:
+            emit_weapon(_sub(el, "weapons"), weapons[row.weapon_install_id])

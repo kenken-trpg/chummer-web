@@ -22,16 +22,14 @@ def _import_vehicles(root: ET.Element, cat: CatalogDict, st: dict[str, Any], war
     mount_categories = {row["id"]: row.get("category") or "" for row in cat["weapon_mounts"]}
     mod_ware: dict[int, list[dict[str, Any]]] = dict(st.pop("_vehicle_mod_ware", None) or {})
     # A mount's gun is a weapon row of the character here, linked by id. Chummer
-    # nests it in the mount instead, so it is read in below; our own export
-    # writes the link as `<mountedweaponname>`, which this still honours for a
-    # file that came from here.
+    # nests it in the mount instead, so it is read in below, and so does our
+    # export now; an older one wrote the link as `<mountedweaponname>`, which
+    # this still honours for such a file.
     weapon_ids: dict[str, str] = {}
     for wrow in st.get("weapons") or []:
         wname = next((w["name"] for w in cat["weapons"] if w["id"] == wrow.get("weapon_id")), "")
         weapon_ids.setdefault(wname.lower(), wrow["id"])
     weap_r, wacc_r = weapon_resolvers(cat)
-    st_weap: list[dict[str, Any]] = st.setdefault("weapons", [])
-    st_wacc: list[dict[str, Any]] = st.setdefault("weapon_accessories", [])
     st_mounts: list[dict[str, Any]] = []
     st_veh: list[dict[str, Any]] = list(st.get("drones") or [])  # gear rows come later
     st_veh_only: list[dict[str, Any]] = []
@@ -93,11 +91,7 @@ def _import_vehicles(root: ET.Element, cat: CatalogDict, st: dict[str, Any], war
             # not bought — like the granted weapons `_import_weapons` skips.
             # The engine builds a drone's included mounts but not yet the gun
             # in them, so such a mount comes out empty.
-            mounted = [
-                wid
-                for w in m.findall("./weapons/weapon")
-                if not _text(w.find("parentid")) and (wid := _read_weapon(w, weap_r, wacc_r, st_weap, st_wacc, warn))
-            ]
+            mounted = _read_mounted(m, weap_r, wacc_r, st, warn)
             by_name = weapon_ids.get(_text(m.find("mountedweaponname")).lower())
             st_mounts.append(
                 {
@@ -141,6 +135,30 @@ def _import_vehicles(root: ET.Element, cat: CatalogDict, st: dict[str, Any], war
     st["weapon_mounts"] = st_mounts
     # what is stowed in them — `_import_gear` knows the buckets
     st["_vehicle_gear"] = carried
+
+
+def _read_mounted(
+    mount: ET.Element, weap_r: _Resolver, wacc_r: _Resolver, st: dict[str, Any], warn: list[Notice]
+) -> list[str]:
+    """The guns Chummer nests in a mount, as weapon rows of the character;
+    returns their ids. Their ammunition is kept as `_import_weapons` keeps a
+    carried gun's, for `_import_gear` to read."""
+    st_weap: list[dict[str, Any]] = st.setdefault("weapons", [])
+    st_wacc: list[dict[str, Any]] = st.setdefault("weapon_accessories", [])
+    weapon_gear: list[tuple[str, ET.Element]] = st.setdefault("_weapon_gear", [])
+    weapon_loaded: dict[str, str] = st.setdefault("_weapon_loaded", {})
+    mounted: list[str] = []
+    for w in mount.findall("./weapons/weapon"):
+        if _text(w.find("parentid")):
+            continue
+        wid = _read_weapon(w, weap_r, wacc_r, st_weap, st_wacc, warn)
+        if not wid:
+            continue
+        mounted.append(wid)
+        weapon_gear.extend((wid, g) for g in w.findall("./gears/gear"))
+        if _text(w.find("loadedammoguid")):
+            weapon_loaded[wid] = _text(w.find("loadedammoguid"))
+    return mounted
 
 
 def _infer_drone_mods(
