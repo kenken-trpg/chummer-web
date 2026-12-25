@@ -3,6 +3,12 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.52] — 2026-12-25
+
+### Added
+
+- **表示言語**を URL の `?lang=en`・`?lang=ja` で指定できます。共有リンクにも表示言語を含め、指定と保存設定がない場合はブラウザの第一言語から自動選択します。
+
 ## [0.5.51] — 2026-12-14
 
 ### Fixed
@@ -3233,7 +3239,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.51...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.52...HEAD
+[0.5.52]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.51...v0.5.52
 [0.5.51]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.50...v0.5.51
 [0.5.50]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...v0.5.50
 [0.5.49]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.48...v0.5.49
