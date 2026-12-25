@@ -14,17 +14,18 @@ export const LOCALE_STORAGE_KEY = "chummer-web:locale";
 const LOCALE_EVENT = "chummer-web:locale-change";
 const DEFAULT_LOCALE: Locale = "ja";
 
-function isLocale(v: unknown): v is Locale {
-  return v === "ja" || v === "en";
+function parseLocale(value: string | null): Locale | undefined {
+  if (value === "ja") return "ja";
+  if (value === "en") return "en";
 }
 
 export function preferredLocale(): Locale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
-  const lang = new URLSearchParams(window.location.search).get("lang");
-  if (isLocale(lang)) return lang;
+  const lang = parseLocale(new URLSearchParams(window.location.search).get("lang"));
+  if (lang) return lang;
   try {
-    const v = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (isLocale(v)) return v;
+    const saved = parseLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
+    if (saved) return saved;
   } catch {
     /* SSR / storage disabled */
   }
