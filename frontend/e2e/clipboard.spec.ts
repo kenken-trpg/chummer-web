@@ -41,9 +41,9 @@ test("the share link, the Cocofolia piece and the palette reach the clipboard", 
   // text has to carry one — an empty `#c=` would look fine on the button
   const link = await copied(
     () => page.getByRole("button", { name: "共有リンク", exact: true }).click(),
-    /\/share#c=/,
+    /\/share\?lang=ja#c=/,
   );
-  expect(link).toContain("/share#c=");
+  expect(link).toContain("/share?lang=ja#c=");
   expect(link.split("#c=")[1].length).toBeGreaterThan(20);
 
   // 2. the Cocofolia piece: pasted into Cocofolia as JSON, so it has to parse

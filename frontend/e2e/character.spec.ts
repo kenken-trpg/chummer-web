@@ -61,6 +61,7 @@ test("a character survives a reload and exports to .chum5", async ({ page }) => 
 test("the sheet renders and a share link round-trips through the URL fragment", async ({
   page,
   context,
+  browser,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
@@ -73,15 +74,30 @@ test("the sheet renders and a share link round-trips through the URL fragment", 
   await page.getByRole("button", { name: "シート", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "レイアウト" })).toBeVisible();
 
-  await page.getByRole("button", { name: /^(共有リンク|コピー ✓)$/ }).click();
+  await page.locator(".locale-switch select").first().selectOption("en");
+  await page.getByRole("button", { name: "Share link", exact: true }).click();
   const url = await page.evaluate(() => navigator.clipboard.readText());
-  expect(url).toContain("/share#c=");
+  expect(new URL(url).search).toBe("?lang=en");
 
   // The whole character rides in the fragment, which never reaches the server —
   // so this must render with no roster and no backend character lookup.
-  const visitor = await context.newPage();
+  const visitor = await browser.newPage({ locale: "ja-JP" });
+  await visitor.goto(new URL("/", url).href);
+  await visitor.evaluate(() => localStorage.setItem("chummer-web:locale", "ja"));
   await visitor.goto(url);
+  await expect(visitor.locator("html")).toHaveAttribute("lang", "en");
+  expect(await visitor.evaluate(() => localStorage.getItem("chummer-web:locale"))).toBe("ja");
   await expect(visitor.getByText("Sharetest").first()).toBeVisible();
+
+  const legacy = new URL(url);
+  legacy.search = "";
+  await visitor.goto(legacy.href);
+  await expect(visitor.locator(".locale-switch select")).toHaveValue("ja");
+  await visitor.locator(".locale-switch select").selectOption("en");
+  await visitor.reload();
+  expect(new URL(visitor.url()).hash === legacy.hash).toBe(true);
+  await expect(visitor.getByText("Sharetest").first()).toBeVisible();
+  await visitor.close();
 });
 
 test("a .chum5 written by this app is readable by it again", async ({ page }) => {

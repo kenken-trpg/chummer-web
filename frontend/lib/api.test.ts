@@ -22,6 +22,7 @@ describe("errorText", () => {
     const body = JSON.stringify({
       detail: { key: "api.xmlUnparsable", params: { error: "line 3" } },
     });
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, "ja");
     expect(await errorText(fakeResponse(body))).toBe("XML を解析できませんでした: line 3");
 
     window.localStorage.setItem(LOCALE_STORAGE_KEY, "en");

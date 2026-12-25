@@ -1,17 +1,17 @@
-import type { MsgKey } from "@/lib/i18n/messages";
+import type { Locale, MsgKey } from "@/lib/i18n/messages";
 import type { Character } from "@/lib/types";
 
 /**
  * Read-only share links. The whole character travels in the URL *fragment*
- * (`/share#c=<base64url of deflate-raw JSON>`), which browsers never put on
- * the wire — the backend, any proxy and any access log see only `/share`.
+ * (`/share?lang=en#c=<base64url of deflate-raw JSON>`), which browsers never put on
+ * the wire — the backend, any proxy and any access log see only the path and language.
  * Nothing is stored server-side, which keeps the no-account model intact.
  *
  * The receiving page POSTs the payload to the stateless compute service to
  * get `derived` back, so a link stays valid across engine updates.
  */
 
-/** Fragment key. `/share#c=…` */
+/** Fragment key. `/share?lang=en#c=…` */
 export const SHARE_PREFIX = "#c=";
 
 /** Envelope version. Bump when the payload shape needs a read-time migration. */
@@ -189,9 +189,11 @@ export async function decodeShare(value: string): Promise<SharePayload> {
 }
 
 /** Full share URL for `character`, relative to `href` (usually `location.href`). */
-export async function buildShareUrl(ch: Character, href: string): Promise<string> {
-  const url = new URL("share", new URL(href).origin + "/");
-  return `${url.href}${SHARE_PREFIX}${await encodeShare(ch)}`;
+export async function buildShareUrl(ch: Character, href: string, locale: Locale): Promise<string> {
+  const url = new URL("/share", href);
+  url.searchParams.set("lang", locale);
+  url.hash = SHARE_PREFIX + (await encodeShare(ch));
+  return url.href;
 }
 
 /** The fragment value in `hash`, or null when it carries no share payload. */

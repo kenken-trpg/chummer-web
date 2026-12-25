@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import { fireEvent } from "@testing-library/dom";
-import { LOCALE_STORAGE_KEY, useUiText } from "@/lib/i18n";
+import { LOCALE_STORAGE_KEY, preferredLocale, writeLocale, useUiText } from "@/lib/i18n";
 
 function Probe() {
   const { locale, setLocale, ui } = useUiText();
@@ -14,7 +14,10 @@ function Probe() {
   );
 }
 
-beforeEach(() => window.localStorage.clear());
+beforeEach(() => {
+  window.localStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
 
 it("defaults to ja, switches locale, and persists the choice", async () => {
   render(<Probe />);
@@ -54,4 +57,54 @@ it("does not claim a locale whose catalog has not arrived", async () => {
   render(<FreshProbe />);
   expect(screen.getByTestId("p").textContent).toBe("ja:チェック");
   await waitFor(() => expect(screen.getByTestId("p").textContent).toBe("en:Check"));
+});
+
+it.each([
+  ["en", "ja", "en"],
+  ["ja", "en", "ja"],
+  ["", "ja", "ja"],
+  ["fr", "ja", "ja"],
+  ["en&lang=ja", "ja", "en"],
+  ["fr&lang=en", "ja", "ja"],
+])("resolves lang=%s with stored %s without saving", (query, saved, expected) => {
+  localStorage.setItem(LOCALE_STORAGE_KEY, saved);
+  history.replaceState(null, "", "/?lang=" + query);
+  expect(preferredLocale()).toBe(expected);
+  history.replaceState(null, "", "/");
+  expect(preferredLocale()).toBe(saved);
+});
+
+it.each([
+  ["ja-JP", "ja"],
+  ["ja", "ja"],
+  ["en-US", "en"],
+  ["de-DE", "en"],
+])("uses first language %s", (language, expected) => {
+  const original = navigator.languages;
+  try {
+    Object.defineProperty(navigator, "languages", { configurable: true, value: [language, "ja"] });
+    expect(preferredLocale()).toBe(expected);
+  } finally {
+    Object.defineProperty(navigator, "languages", { configurable: true, value: original });
+  }
+});
+
+it("replaces only lang and keeps working without storage", () => {
+  const state = { router: [1, 2] };
+  history.replaceState(state, "", "/share?ref=discord&lang=en&lang=ja#c=test");
+  const length = history.length;
+  const storage = vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+    throw new Error("disabled");
+  });
+  try {
+    expect(preferredLocale()).toBe("en");
+    writeLocale("ja");
+    expect(preferredLocale()).toBe("ja");
+    expect(location.search).toBe("?ref=discord&lang=ja");
+    expect(location.hash).toBe("#c=test");
+    expect(history.state).toEqual(state);
+    expect(history.length).toBe(length);
+  } finally {
+    storage.mockRestore();
+  }
 });
