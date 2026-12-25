@@ -12,6 +12,12 @@ Game data and the base translations come from [chummer5a/chummer5a](https://gith
 
 ## A note on language
 
+[English](https://chummer-web.millionskenken.org/?lang=en) · [Japanese](https://chummer-web.millionskenken.org/?lang=ja) · [Automatic](https://chummer-web.millionskenken.org/)
+
+The first `lang` value (`en` or `ja`) takes priority over your saved choice, followed by your browser’s first language. Japanese (`ja` or `ja-*`) selects Japanese. All other or unknown languages default to English. Previously, everyone without a saved choice started in Japanese.
+
+Opening a link leaves your saved preference unchanged. Switching languages updates both the URL and your preference. New read-only share links include the current display language.
+
 The interface ships in Japanese and English, switchable in the top bar. Japanese is the reference locale — it is the one that is complete.
 
 In English you get the app's own copy (tabs, buttons, panels, the character sheet including its print layout, and the creation-check messages) plus catalog entries under their original English names, since the Chummer data files are English and the Japanese translation is an overlay on top. The rules engine reports a key and its parameters rather than a sentence, so its wording lives in the frontend dictionary and follows the language switch.
@@ -260,7 +266,7 @@ docs/       Character creation walkthrough, architecture, data pipeline, deploym
 - [`docs/adding-rules.md`](docs/adding-rules.md) — recipes for a new modifier, item field, tab or validation
 - [`docs/data-pipeline.md`](docs/data-pipeline.md) — fetch → vendor → translation overlay
 - [`docs/i18n.md`](docs/i18n.md) — the two UI-string layers and how to add a locale (written in Japanese)
-- [`docs/share-link.md`](docs/share-link.md) — the read-only share link (`/share#c=…`): format and validation
+- [`docs/share-link.md`](docs/share-link.md) — the read-only share link (`/share?lang=en#c=…`): format and validation
 - [`docs/exports.md`](docs/exports.md) — the export guide: what each format carries, how to import it, known limits
 - [`docs/life-modules.md`](docs/life-modules.md) — the life-module method: how it works and how much of it is covered
 - Where each creation path stands (checked against Chummer, and what is left):

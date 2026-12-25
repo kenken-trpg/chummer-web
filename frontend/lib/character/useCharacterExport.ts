@@ -293,14 +293,14 @@ export function useCharacterExport(opts: {
   }
 
   /**
-   * Copy a read-only `/share#c=…` link for the current character. The state
+   * Copy a read-only `/share?lang=en#c=…` link for the current character. The state
    * lives entirely in the fragment — nothing is uploaded — so the only limit
    * is URL length; past {@link SHARE_URL_WARN} we still copy but say so.
    */
   async function copyShareLink() {
     if (!ch) return;
     try {
-      const url = await buildShareUrl(ch, window.location.href);
+      const url = await buildShareUrl(ch, window.location.href, locale);
       await copyText(url, "share");
       // the copy worked — these are caveats about the link, not failures
       const notes: string[] = [];

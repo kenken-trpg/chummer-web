@@ -19,6 +19,8 @@ import { configure } from "@testing-library/dom";
  * 5s is the same intent as the `testTimeout` bump, and stays well inside it so
  * a genuinely missing element still fails the test rather than the run.
  */
+// Existing UI assertions exercise the Japanese catalog.
+Object.defineProperty(window.navigator, "languages", { configurable: true, value: ["ja-JP"] });
 configure({ asyncUtilTimeout: 5000 });
 
 /**

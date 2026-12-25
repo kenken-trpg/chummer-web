@@ -14,18 +14,24 @@ export const LOCALE_STORAGE_KEY = "chummer-web:locale";
 const LOCALE_EVENT = "chummer-web:locale-change";
 const DEFAULT_LOCALE: Locale = "ja";
 
-function isLocale(v: unknown): v is Locale {
-  return v === "ja" || v === "en";
+function parseLocale(value: string | null): Locale | undefined {
+  if (value === "ja") return "ja";
+  if (value === "en") return "en";
 }
 
-function storedLocale(): Locale {
+export function preferredLocale(): Locale {
+  if (typeof window === "undefined") return DEFAULT_LOCALE;
+  const lang = parseLocale(new URLSearchParams(window.location.search).get("lang"));
+  if (lang) return lang;
   try {
-    const v = window.localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (isLocale(v)) return v;
+    const saved = parseLocale(window.localStorage.getItem(LOCALE_STORAGE_KEY));
+    if (saved) return saved;
   } catch {
     /* SSR / storage disabled */
   }
-  return DEFAULT_LOCALE;
+  return /^ja(?:-|$)/i.test(window.navigator.languages?.[0] || window.navigator.language || "")
+    ? "ja"
+    : "en";
 }
 
 /**
@@ -51,7 +57,7 @@ function ensureCatalog(locale: Locale): void {
 }
 
 /**
- * Persisted UI locale, or the default. Safe on the server (returns default).
+ * Effective UI locale. Safe on the server (returns default).
  *
  * **A locale whose catalog has not arrived is not reported.** Only `ja` is in
  * the first bundle; the rest are fetched (see `loadLocale`). Answering `en`
@@ -60,15 +66,20 @@ function ensureCatalog(locale: Locale): void {
  * broadcasts a locale change, which re-renders the tree in English once.
  */
 export function readLocale(): Locale {
-  const stored = storedLocale();
+  const stored = preferredLocale();
   if (stored === DEFAULT_LOCALE || catalogLoaded(stored)) return stored;
   ensureCatalog(stored);
-  return DEFAULT_LOCALE;
+  return /^ja(?:-|$)/i.test(window.navigator.languages?.[0] || window.navigator.language || "")
+    ? "ja"
+    : "en";
 }
 
 export function writeLocale(locale: Locale): void {
   // start the fetch on the click rather than on the next snapshot read
   ensureCatalog(locale);
+  const url = new URL(window.location.href);
+  url.searchParams.set("lang", locale);
+  window.history.replaceState(window.history.state, "", url);
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {

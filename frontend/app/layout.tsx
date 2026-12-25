@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_JP } from "next/font/google";
 import { connection } from "next/server";
 import { translate } from "@/lib/i18n/messages";
 import { siteOrigin } from "@/lib/site";
+import LocaleGate from "./LocaleGate";
 import "./globals.css";
 
 const plexSansJp = IBM_Plex_Sans_JP({
@@ -36,7 +37,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await connection();
   return (
     <html lang="ja" className={plexSansJp.variable}>
-      <body>{children}</body>
+      <body>
+        <LocaleGate>{children}</LocaleGate>
+      </body>
     </html>
   );
 }

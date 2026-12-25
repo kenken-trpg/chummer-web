@@ -5,8 +5,10 @@
 非目標（`CONTRIBUTING.md`）を崩さずに共有できる。
 
 ```
-https://<host>/share#c=<base64url(deflate-raw(JSON))>
+https://<host>/share?lang=en#c=<base64url(deflate-raw(JSON))>
 ```
+
+`lang` は発行時の表示言語（`en` または `ja`）。従来の `/share#c=…` も利用できる。
 
 ## なぜフラグメントなのか
 
@@ -26,7 +28,7 @@ https://<host>/share#c=<base64url(deflate-raw(JSON))>
 | --- | --- |
 | `toSharePayload(ch)` | `derived` / `id` / `portrait` を落とす |
 | `encodeShare(ch)` | `{v, s}` を JSON → `deflate-raw` → base64url |
-| `buildShareUrl(ch, href)` | 同一オリジンの `/share#c=…` を組み立てる |
+| `buildShareUrl(ch, href, locale)` | 同一オリジンの `/share?lang=en#c=…` を組み立てる |
 
 `derived` はバックエンドが再計算するので送らない（エンジンが更新されても古いリンクが
 正しく開ける）。`id` は受け側で振り直す（ロースターの既存キャラと衝突させない）。

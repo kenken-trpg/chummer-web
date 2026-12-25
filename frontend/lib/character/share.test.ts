@@ -110,12 +110,16 @@ describe("error messages", () => {
 
 describe("buildShareUrl / readShareValue", () => {
   it("points at /share on the same origin regardless of the current path", async () => {
-    const url = await buildShareUrl(makeCharacter({ name: "夜叉" }), "https://example.test/deep/x");
-    expect(url.startsWith(`https://example.test/share${SHARE_PREFIX}`)).toBe(true);
+    const url = await buildShareUrl(
+      makeCharacter({ name: "夜叉" }),
+      "https://example.test/deep/x?ref=test",
+      "en",
+    );
+    expect(url.startsWith(`https://example.test/share?lang=en${SHARE_PREFIX}`)).toBe(true);
   });
 
   it("round-trips through the hash", async () => {
-    const url = await buildShareUrl(makeCharacter({ name: "夜叉" }), "https://example.test/");
+    const url = await buildShareUrl(makeCharacter({ name: "夜叉" }), "https://example.test/", "ja");
     const value = readShareValue(new URL(url).hash);
     expect(value).toBeTruthy();
     expect(((await decodeShare(value!)) as Record<string, unknown>).name).toBe("夜叉");

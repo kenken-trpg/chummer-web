@@ -405,7 +405,7 @@ describe("useCharacterEditor", () => {
       await result.current.copyShareLink();
     });
 
-    expect(writeText.mock.calls[0][0]).toContain("/share#c=");
+    expect(writeText.mock.calls[0][0]).toContain("/share?lang=ja#c=");
     expect(result.current.notice).toBe(MESSAGES.ja["share.portrait"]);
     expect(result.current.error).toBeNull();
   });

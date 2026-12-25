@@ -10,6 +10,12 @@ _[English version / 英語版はこちら](README.en.md)_
 
 ## 言語について
 
+[英語](https://chummer-web.millionskenken.org/?lang=en) ・ [日本語](https://chummer-web.millionskenken.org/?lang=ja) ・ [自動選択](https://chummer-web.millionskenken.org/)
+
+表示言語は URL の `lang`（`en` または `ja`）、保存済みの手動選択、ブラウザの第一言語の順に決まります。第一言語が `ja` または `ja-*` なら日本語、それ以外や判定できない場合は英語です。従来は指定も保存設定もない場合、一律で日本語でした。
+
+リンクを開くだけでは保存設定は変わりません。手動で切り替えると設定と現在の URL が更新されます。新しい閲覧専用の共有リンクには、発行時の表示言語が含まれます。
+
 UI は日本語と英語を切り替えられます（上部のセレクタ）。**基準ロケールは日本語**で、
 完全なのはこちらです。
 
@@ -297,7 +303,7 @@ docs/       作成手順の案内・アーキテクチャ・データパイプ�
 - [`docs/data-pipeline.md`](docs/data-pipeline.md) — fetch → vendor → 翻訳オーバーレイ
 - [`docs/i18n.md`](docs/i18n.md) — UI 文言の 2 レイヤーと `ja`/`en` の増やし方
 - [`docs/exports.md`](docs/exports.md) — 書き出しガイド（何が出るか・取り込み手順・既知の制限）
-- [`docs/share-link.md`](docs/share-link.md) — 読み取り専用の共有リンク（`/share#c=…`）の形式と検証
+- [`docs/share-link.md`](docs/share-link.md) — 読み取り専用の共有リンク（`/share?lang=en#c=…`）の形式と検証
 - [`docs/plans/`](docs/plans/) — 実施済みリファクタリングの作業記録（現状の説明ではなく履歴）
 
 コントリビュート歓迎です。ゲームルールの変更は SR5（またはサプリメント）のページ番号を添え、
