@@ -83,7 +83,11 @@ const nextConfig: NextConfig = {
   // links resolve next to it. They stay relative because the same directory is
   // published to GitHub Pages under a different prefix.
   async redirects() {
-    return [{ source: "/manual", destination: "/manual/index.html", permanent: true }];
+    return [
+      { source: "/manual", destination: "/manual/index.html", permanent: true },
+      { source: "/manual/ja", destination: "/manual/index.html", permanent: true },
+      { source: "/manual/en", destination: "/manual/en/index.html", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

@@ -9,7 +9,10 @@ when building the frontend as well as when starting it), then run:
 
 ```sh
 node scripts/capture-manual.mjs
+node scripts/capture-manual.mjs --en
 ```
+
+The second command captures 15 English screenshots of Kite in `public/manual/en/img/`. The first command updates the Japanese edition. Review both guides whenever a tab name or workflow changes. Keep the language links and image paths relative so they also work on GitHub Pages.
 
 The script requires Playwright Chromium (`npx playwright install chromium`).
 `MANUAL_ORIGIN` can override the frontend URL. It uses an isolated browser

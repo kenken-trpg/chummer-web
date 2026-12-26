@@ -11,6 +11,7 @@ describe("sitemap", () => {
       "https://chummer.example/",
       // a file in `public/`, so nothing but this list knows it exists
       "https://chummer.example/manual/index.html",
+      "https://chummer.example/manual/en/index.html",
     ]);
   });
 

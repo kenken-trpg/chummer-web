@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { siteOrigin } from "@/lib/site";
 
 /**
- * Two entries: the app and the manual. Everything a reader does in the app
+ * The app and both editions of the manual. Everything a reader does in the app
  * happens on `/` — the tabs are state, not routes — and `/share` is
  * deliberately kept out of the index by its layout's noindex metadata.
  * The manual is a static page under `public/`, which Next knows nothing about,
@@ -20,5 +20,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${origin}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${origin}/manual/index.html`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${origin}/manual/en/index.html`, changeFrequency: "monthly", priority: 0.5 },
   ];
 }
