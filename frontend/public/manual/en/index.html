@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chummer Web player guide · Shadowrun 5e</title>
+    <meta
+      name="description"
+      content="Build your first Shadowrun 5e runner, bring a character from Chummer5a, back up your roster and send a sheet to your GM or Foundry VTT."
+    />
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #e6ecf2;
+        --muted: #afc2d3;
+        --link: #59e0bc;
+        --line: #314456;
+        --panel: #14222e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #0b1016;
+        color: var(--ink);
+        font:
+          1.08rem/1.65 system-ui,
+          sans-serif;
+      }
+      header,
+      footer,
+      .layout {
+        width: min(92%, 1200px);
+        margin: auto;
+      }
+      header {
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      header div {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      header strong,
+      small {
+        letter-spacing: 0.11em;
+        color: var(--link);
+        font-weight: 700;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.18;
+        text-wrap: balance;
+      }
+      h1 {
+        font-size: clamp(2.3rem, 6vw, 4rem);
+        margin: 1.6rem 0 0.6rem;
+      }
+      h2 {
+        font-size: clamp(1.7rem, 4vw, 2.25rem);
+        margin: 0.5rem 0 1rem;
+      }
+      h3 {
+        margin: 2rem 0 0.5rem;
+      }
+      p,
+      li,
+      dd {
+        max-width: 72ch;
+      }
+      a {
+        color: var(--link);
+        text-underline-offset: 0.22em;
+      }
+      a:focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+      }
+      .start {
+        display: inline-block;
+        background: var(--link);
+        color: #082019;
+        font-weight: 700;
+        padding: 0.55rem 1rem;
+        border-radius: 0.4rem;
+        text-decoration: none;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        gap: 4vw;
+      }
+      nav {
+        align-self: start;
+        position: sticky;
+        top: 0;
+        max-height: 100vh;
+        overflow: auto;
+        padding: 2rem 0;
+        font-size: 1rem;
+      }
+      nav a {
+        display: block;
+        padding: 0.33rem 0;
+        color: var(--muted);
+      }
+      nav a:hover {
+        color: var(--link);
+      }
+      section,
+      footer {
+        padding: 2rem 0;
+        border-bottom: 1px solid var(--line);
+      }
+      figure {
+        margin: 1.6rem 0;
+      }
+      img {
+        display: block;
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+      }
+      figure img {
+        max-width: 100%;
+        width: auto;
+      }
+      figcaption,
+      footer {
+        font-size: 0.94rem;
+        color: var(--muted);
+      }
+      figcaption {
+        margin-top: 0.5rem;
+      }
+      li + li {
+        margin-top: 0.55rem;
+      }
+      aside {
+        border-left: 0.24rem solid var(--link);
+        background: var(--panel);
+        padding: 1rem;
+        margin: 1.5rem 0;
+      }
+      dt {
+        font-weight: 700;
+        margin-top: 1.3rem;
+      }
+      dd {
+        margin: 0.3rem 0;
+      }
+      @media (max-width: 800px) {
+        .layout {
+          display: block;
+        }
+        nav {
+          position: static;
+          max-height: none;
+          border-bottom: 1px solid var(--line);
+        }
+        nav a {
+          display: inline-block;
+          margin-right: 1rem;
+          padding: 0.6rem 0;
+        }
+      }
+      @media print {
+        body {
+          background: white;
+          --ink: black;
+          --link: #164e42;
+          --panel: white;
+          --muted: #333;
+          font-size: 11pt;
+        }
+        .layout {
+          display: block;
+        }
+        nav,
+        .start {
+          display: none;
+        }
+        figure {
+          break-inside: avoid;
+        }
+        img {
+          width: 85%;
+        }
+        h2,
+        h3 {
+          break-after: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header id="top">
+      <div>
+        <strong>CHUMMER WEB / SHADOWRUN 5E</strong
+        ><a lang="ja" hreflang="ja" href="../index.html">日本語</a>
+      </div>
+      <h1>Player guide</h1>
+      <p>
+        Build a runner, bring one over from Chummer5a or get a sheet ready for tonight’s game. You
+        can start in your browser without an account or an install.
+      </p>
+      <a class="start" href="https://chummer-web.millionskenken.org/?lang=en"
+        >Open Chummer Web in English ↗</a
+      >
+    </header>
+    <div class="layout">
+      <nav aria-label="Contents">
+        <small>ON THIS PAGE</small> <a href="#start">Quick start</a
+        ><a href="#backup">Save and restore</a><a href="#import">Move from Chummer5a</a
+        ><a href="#build">Books and build methods</a><a href="#runner">Metatype and attributes</a
+        ><a href="#skills">Skills and qualities</a><a href="#gear">Ware and equipment</a
+        ><a href="#contacts">Contacts and martial arts</a><a href="#special">Special builds</a
+        ><a href="#check">Check and career</a><a href="#sheet">Sheet and PDF</a
+        ><a href="#share">Share with your GM</a><a href="#foundry">Foundry and other VTTs</a
+        ><a href="#faq">Troubleshooting</a>
+      </nav>
+      <main>
+        <section id="start">
+          <small>01 / FIRST SESSION</small>
+          <h2>Quick start</h2>
+          <p>
+            Already have a runner? Jump to <a href="#import">importing a save</a>. For a first tour,
+            try a mundane ork bodyguard like Kite in the screenshots. The example shows how the
+            controls work. Use your table’s books and the GM’s creation limits for play.
+          </p>
+          <ol>
+            <li>
+              Open the character selector at the top left and choose <b>+ New character</b>. Type a
+              name in <b>Character name</b>. To experiment with an existing runner, use
+              <b>Duplicate</b> first.
+            </li>
+            <li>
+              On <b>Priority</b>, choose the allowed books. For a simple start, give Attributes A,
+              Skills B, Heritage C, Resources D and Magic/Resonance E. Choose Ork in
+              <b>Metatype</b>.
+            </li>
+            <li>
+              Raise Body and Agility under <b>Attributes</b>. Add a combat skill in <b>Skills</b>.
+              Under <b>Gear</b>, try an Armor Jacket and watch the Armor and Nuyen totals change.
+            </li>
+            <li>
+              Open <b>Check</b> to see what still needs attention. You can save a work in progress.
+              Open <b>Sheet</b> to preview it or <b>Share link</b> to send a snapshot.
+            </li>
+          </ol>
+          <aside>
+            <b>Before you leave, choose Save JSON.</b> The roster lives in this browser. Keep the
+            downloaded file somewhere you can reach if the browser data disappears.
+          </aside>
+          <p>
+            The toolbar stays above the editor. Use the tabs to work on one part at a time. The
+            summary tracks your remaining budgets and calculated values. Open a <b>?</b> for
+            details. Select any screenshot to see it at full size.
+          </p>
+          <figure>
+            <a href="img/overview.webp"
+              ><img
+                src="img/overview.webp"
+                alt="Kite’s editor with the roster, character name, file controls, tabs and budget summary."
+            /></a>
+            <figcaption>
+              Use Search character contents to find an item already on the character. Use the
+              individual tabs to buy new items.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="backup">
+          <small>02 / YOUR FILES</small>
+          <h2>Save, restore and change devices</h2>
+          <p>
+            Chummer Web saves your roster in IndexedDB, in the current browser profile on this site.
+            The server processes requests such as calculations and conversions. It does not keep a
+            roster for you. Another device, another profile or another site address has separate
+            storage.
+          </p>
+          <ol>
+            <li>
+              Finish any open purchase or pending choice. Select the runner in
+              <b>Saved characters</b> and click <b>Save JSON</b>. Keep dated copies, especially
+              before changing rules or starting career play.
+            </li>
+            <li>
+              Move the file to the destination device. Choose <b>Load (JSON/.chum5/.xlsx)</b> and
+              select that JSON. Check the character name, equipment and remaining karma before
+              removing the original.
+            </li>
+            <li>
+              Open <b>Backup</b> to check the last JSON download and the number of changes since
+              then. Use <b>Undo</b> for a recent edit and <b>Editing history and restore</b> to look
+              for an earlier state.
+            </li>
+          </ol>
+          <h3>Move the whole roster</h3>
+          <p>
+            Open <b>Character list → Back up all characters</b>. This downloads one JSON containing
+            everyone, even when a search or status filter hides some runners. It includes images,
+            notes and settings. Editing history and unresolved spreadsheet gear stay on the original
+            device.
+          </p>
+          <p>
+            Load the file on the destination device, tick the runners you want and click
+            <b>Import selected characters</b>. This adds new copies even if the names match. Check
+            the list before repeating an import.
+          </p>
+          <aside>
+            Clearing site data or closing a private session can remove your roster and local
+            history. A shared sheet omits the portrait. Keep an independent JSON backup.
+          </aside>
+        </section>
+        <section id="import">
+          <h2>Move from Chummer5a</h2>
+          <ol>
+            <li>
+              Keep the original desktop save. In Chummer Web, click
+              <b>Load (JSON/.chum5/.xlsx)</b> and select a <code>.chum5</code> or compressed
+              <code>.chum5lz</code> file. If decompression fails, save an uncompressed copy from
+              Chummer5a.
+            </li>
+            <li>
+              Read the import report. Items the catalog cannot resolve may be skipped. Compare your
+              sourcebooks, metatype, special attributes, gear, active effects and career balances
+              with the desktop sheet. If a book is missing, check the ruleset before manually adding
+              replacements.
+            </li>
+            <li>
+              Save the web version with <b>Save JSON</b>. To go back, use
+              <b>Export → Export .chum5</b> and open the result in Chummer5a with
+              <b>File → Open</b>. Use a new filename.
+            </li>
+          </ol>
+          <p>
+            Check any export warnings. Internal row IDs can change, career spending history can be
+            represented differently and some effects may open inactive. A successful round trip
+            through this site cannot guarantee identical results in the desktop app. For a table
+            using custom settings, look for <b>Export .chum5 + settings</b>. Life modules already
+            packages settings with its export.
+          </p>
+        </section>
+        <section id="build">
+          <small>03 / CHARACTER CREATION</small>
+          <h2>Pick books and a build method</h2>
+          <p>
+            In <b>Priority</b>, check <b>Ruleset</b> and open <b>Choose rulebooks</b> before buying
+            anything. A preset name such as <span lang="ja">日本語環境</span> identifies a rules
+            configuration. Changing <b>Language</b> changes the interface and leaves your book
+            choices intact. Use <b>Load settings file</b> if your GM supplies a Chummer settings
+            file.
+          </p>
+          <dl>
+            <dt>Priority</dt>
+            <dd>
+              Assign each letter A–E once. Pick the row that most constrains the build first. If you
+              want a specific metatype, start with Heritage.
+            </dd>
+            <dt>Sum to Ten</dt>
+            <dd>
+              Letters can repeat. A, B, C, D and E cost 4, 3, 2, 1 and 0 respectively. For example,
+              B/B/C/C/E adds up to ten.
+            </dd>
+            <dt>Karma</dt>
+            <dd>
+              Use the karma budget in place of a priority spread. Check the remaining balance after
+              choosing your metatype and before buying skills.
+            </dd>
+            <dt>Life modules (experimental)</dt>
+            <dd>
+              Enable Run Faster or use a Life Modules preset. Work through Nationality, Formative
+              Years, Teen Years, Further Education and Real Life. Use Skipped Further Education if
+              appropriate. Variants of the same parent compete for one choice. Review skill overflow
+              and attribute caps with your GM. Attribute cap settlement is incomplete. Keep JSON
+              alongside any desktop export.
+            </dd>
+          </dl>
+          <figure>
+            <a href="img/priority.webp"
+              ><img
+                src="img/priority.webp"
+                alt="The Priority table and build method buttons for Kite."
+            /></a>
+            <figcaption>
+              Check which metatypes a Heritage cell allows before spending points elsewhere.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="runner">
+          <h2>Choose a metatype and assign attributes</h2>
+          <p>
+            Pick the metatype and, where applicable, a metavariant. If a choice is missing, check
+            Heritage and enabled books. Changing metatype can change the minimums and maximums of
+            attributes you already set.
+          </p>
+          <figure>
+            <a href="img/meta.webp"
+              ><img src="img/meta.webp" alt="The Metatype tab with the ork selection."
+            /></a>
+            <figcaption>Return to Priority if your chosen letter excludes the metatype.</figcaption>
+          </figure>
+          <p>
+            On <b>Attributes</b>, move a slider or focus it and use the arrow keys. Your metatype
+            minimum is included. Raising a value above it spends points. Track special points
+            separately for Edge and applicable special attributes. Check the breakdown beside a
+            derived value if the total differs from the base rating.
+          </p>
+          <figure>
+            <a href="img/attrs.webp"
+              ><img
+                src="img/attrs.webp"
+                alt="Attribute controls and the summary showing Kite’s Body and Agility."
+            /></a>
+            <figcaption>
+              Compare the natural rating with the total after installing ware.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="skills">
+          <h2>Buy skills and qualities</h2>
+          <p>
+            Choose skill groups before individual skills if you plan to use both. Spend group and
+            individual points against their respective budgets. Add specializations, knowledge
+            skills and languages, including your native language. If you cannot raise a single
+            skill, check whether it belongs to a group and review the creation limits.
+          </p>
+          <figure>
+            <a href="img/skills.webp"
+              ><img src="img/skills.webp" alt="Kite’s Skills tab with skill choices and ratings."
+            /></a>
+            <figcaption>Check the remaining skill points before spending karma.</figcaption>
+          </figure>
+          <p>
+            In <b>Qualities</b>, choose a positive or negative quality, complete any required
+            selection and check its karma effect. If an option is unavailable, review prerequisites
+            and incompatible qualities. Watch the separate cap on negative qualities.
+          </p>
+          <figure>
+            <a href="img/qualities.webp"
+              ><img
+                src="img/qualities.webp"
+                alt="The Qualities tab for an ork with Ambidextrous and Analytical Mind."
+            /></a>
+            <figcaption>
+              A quality can change other totals. Check the summary after adding it.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="gear">
+          <h2>Install ware and buy gear</h2>
+          <p>
+            Choose <b>Cyberware</b> or <b>Bioware</b>. Compare grade, rating, cost and Essence. For
+            Kite, try a Datajack. If a choice is pending, complete it before checking the final
+            totals. Recheck Magic or Resonance after changing Essence.
+          </p>
+          <figure>
+            <a href="img/cyber.webp"
+              ><img
+                src="img/cyber.webp"
+                alt="Cyberware controls for the sample character with a Datajack."
+            /></a>
+            <figcaption>Check both Essence and remaining nuyen after installation.</figcaption>
+          </figure>
+          <figure>
+            <a href="img/bio.webp"
+              ><img src="img/bio.webp" alt="Bioware selection and the character summary."
+            /></a>
+            <figcaption>Compare grades before committing to the purchase.</figcaption>
+          </figure>
+          <p>
+            In <b>Gear</b>, select the category, find the item and check availability, rating and
+            price. Add ammunition and accessories to the intended weapon. Select armor for use and
+            include a lifestyle. Check the number of months before comparing costs.
+          </p>
+          <figure>
+            <a href="img/gear.webp"
+              ><img src="img/gear.webp" alt="Gear categories and purchasing controls for Kite."
+            /></a>
+            <figcaption>
+              The sample carries an Ares Predator V and an Armor Jacket and pays for one month of
+              Low lifestyle.
+            </figcaption>
+          </figure>
+          <p>
+            <b>Deckers.</b> Installing a program and running it are separate actions. Newly
+            installed programs start stopped. Check the active set against the deck’s program limit.
+            Physical modules use their own slots. A disabled module still occupies space.
+          </p>
+        </section>
+        <section id="contacts">
+          <h2>Contacts and martial arts</h2>
+          <p>
+            Add a contact with a name and role, then set Connection and Loyalty. For example, give
+            Mr. Johnson Connection 2 and Loyalty 2 and check the four points against the contact
+            allowance.
+          </p>
+          <figure>
+            <a href="img/contacts.webp"
+              ><img src="img/contacts.webp" alt="Contacts editor for Kite’s fixer, Mr. Johnson."
+            /></a>
+            <figcaption>A short role makes contacts easier to find during a session.</figcaption>
+          </figure>
+          <p>
+            In <b>Martial Arts</b>, pick the style before its techniques. Check how many styles and
+            techniques remain available and compare the karma cost with your other priorities.
+          </p>
+          <figure>
+            <a href="img/martial.webp"
+              ><img
+                src="img/martial.webp"
+                alt="Martial Arts tab and the summary of style and technique limits."
+            /></a>
+            <figcaption>Check the style’s available techniques before buying it.</figcaption>
+          </figure>
+        </section>
+        <section id="special">
+          <h2>Where are the other tabs?</h2>
+          <p>
+            Available tabs depend on the runner. If the tab you need is missing, revisit your
+            ruleset, books, metatype and talent. Confirm unusual builds with your GM before
+            committing.
+          </p>
+          <dl>
+            <dt>Magic</dt>
+            <dd>
+              Pick a magical talent in Priority. For a magician, choose a tradition and add spells
+              or rituals under <b>Spells</b>. Record bound spirits and remaining services under
+              <b>Spirits</b>. Check bonding costs in <b>Foci</b>. For an adept, track power points
+              under <b>Adept</b>. Use <b>Initiation</b> for grades and metamagics when allowed.
+            </dd>
+            <dt>Resonance</dt>
+            <dd>
+              Select a technomancer talent. Choose <b>Complex Forms</b>, record registered sprites
+              in <b>Sprites</b> and use <b>Submersion</b> for grades and echoes.
+            </dd>
+            <dt>A.I.</dt>
+            <dd>
+              Enable Data Trails and check Heritage before selecting A.I. Choose a variant if
+              needed, such as E-Ghost. Review Depth, the home node and <b>Programs</b>. Physical
+              attributes at zero are expected. Keep a separate list of programs for Foundry.
+            </dd>
+            <dt>Shapeshifters and centaurs</dt>
+            <dd>
+              Check Run Faster and your Heritage choice. For a shapeshifter, choose the animal as
+              the metatype and the metahuman form as its variant. For a centaur, review innate
+              qualities and powers before adding purchases. Check <b>Critter powers</b> where
+              available and compare the result with your table’s rules.
+            </dd>
+          </dl>
+        </section>
+        <section id="check">
+          <small>04 / AT THE TABLE</small>
+          <h2>Review the build and start a career</h2>
+          <p>
+            Open <b>Check</b> and work through the reported issues. Start with books, build method
+            and metatype, then revisit ratings and purchases. Even when the summary says “No chargen
+            rule problems”, the runner may still have unspent resources that will be lost. Read the
+            carryover amounts before finishing.
+          </p>
+          <figure>
+            <a href="img/check.webp"
+              ><img src="img/check.webp" alt="Check tab showing the creation review for Kite."
+            /></a>
+            <figcaption>
+              Review leftover karma and nuyen with the GM before starting career play.
+            </figcaption>
+          </figure>
+          <p>
+            Save a JSON copy of the creation build. Click <b>Finish chargen (career)</b> and review
+            the starting values. Use <b>Go to tab</b> to address a warning, or
+            <b>Continue creation</b> to cancel. You can proceed with errors, so resolve any
+            exceptions with your GM before choosing <b>Confirm and enter career</b>.
+          </p>
+          <figure>
+            <a href="img/review.webp"
+              ><img
+                src="img/review.webp"
+                alt="Kite’s creation review shows 36 unused skill points, two warnings and no errors."
+            /></a>
+            <figcaption>
+              Kite has 16 karma left but can carry only 7 under this ruleset. Use Go to tab to spend
+              the difference.
+            </figcaption>
+          </figure>
+          <p>
+            Once you are in career mode, use <b>Add reward</b> to record each run’s karma and nuyen.
+            Label each entry so you can trace the balance. Raise a skill or attribute and check the
+            cost against career income. <b>Save JSON before clicking In career.</b> Returning to
+            creation clears the career baseline. Entering career again treats previous advances as
+            part of the starting build. If you switch by mistake, use <b>Undo</b> immediately.
+          </p>
+        </section>
+        <section id="sheet">
+          <h2>Make a sheet or PDF</h2>
+          <p>
+            Open <b>Sheet</b> to add a portrait, description, background and notes. Scroll down to
+            the calculated sheet. Choose a <b>Layout</b> and use <b>Print / PDF</b>. Select Save as
+            PDF in the browser’s print dialog if available. Check the preview for private notes and
+            page breaks.
+          </p>
+          <figure>
+            <a href="img/sheet.webp"
+              ><img
+                src="img/sheet.webp"
+                alt="The Sheet editor with portrait and character details."
+            /></a>
+            <figcaption>
+              Review the player name and personal details before distributing a sheet.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="share">
+          <h2>Share a read-only copy with your GM</h2>
+          <ol>
+            <li>
+              Use <b>Duplicate</b> and remove anything private, including player details and GM
+              notes. Complete pending purchases. Choose the language you want the recipient to see.
+            </li>
+            <li>
+              Click <b>Share link</b>. Paste the entire link into a private message. Test it in a
+              separate browser profile before sending. The recipient can switch languages, print or
+              choose <b>Add to my roster</b> to edit a separate copy.
+            </li>
+            <li>
+              Send a new link after changes. Existing links stay snapshots. You cannot revoke a copy
+              by deleting your character.
+            </li>
+          </ol>
+          <aside>
+            <b>Anyone with the link can read or copy the character.</b> The part after
+            <code>#c=</code> contains compressed data, including text fields. It is not encrypted.
+            Portraits are omitted. The browser sends the decoded build for calculation when the
+            sheet opens. Avoid posting the link in public issues.
+          </aside>
+          <p>
+            The language in the link overrides the reader’s saved choice for that visit. Opening it
+            leaves their preference intact. If a chat service cuts off the link, use a PDF for
+            viewing or send JSON privately for editing.
+          </p>
+        </section>
+        <section id="foundry">
+          <h2>Take your runner to Foundry VTT</h2>
+          <figure>
+            <a href="img/export.webp"
+              ><img src="img/export.webp" alt="Export menu with Export FVTT below Export .xlsx."
+            /></a>
+            <figcaption>
+              Use Export FVTT for Foundry and Export .chum5 for the desktop app.
+            </figcaption>
+          </figure>
+          <ol>
+            <li>
+              Keep a separate <b>Save JSON</b> backup. In <b>Export</b>, select <b>Export FVTT</b>.
+              Review any omissions. The resulting JSON uses the Chummer import format.
+            </li>
+            <li>
+              In a Foundry world using <b>shadowrun5e</b>, open the Actors directory and choose
+              <b>Chummer/Data Import</b>. Select the FVTT file. The generic Actor JSON importer
+              expects a different format.
+            </li>
+            <li>
+              Check attributes, skills, equipment and weapon damage against <b>Sheet</b>. Matching
+              compendium items help the importer fill in details. Add A.I. programs separately.
+            </li>
+          </ol>
+          <p>
+            The project targets Foundry v13 with shadowrun5e 0.34.5. The project also received a
+            successful import report for v14 (14.369) with 0.37.9. Test in a spare world if your
+            versions differ.
+          </p>
+          <h3>Other destinations</h3>
+          <dl>
+            <dt>Cocofolia</dt>
+            <dd>
+              Select <b>Export → Cocofolia</b> and paste into the room. Copy additional spirit,
+              drone or vehicle pieces one at a time.
+            </dd>
+            <dt>Udonarium</dt>
+            <dd>
+              Select <b>Export → Udonarium</b> and drop the ZIP onto the table without extracting
+              it. Use <b>Udonarium (retinue)</b> for accompanying pieces. Both VTTs use BCDice
+              ShadowRun5 syntax. Check situational modifiers at the table.
+            </dd>
+            <dt>Spreadsheets</dt>
+            <dd>
+              <b>Export .xlsx</b> uses the specific Japanese SR5 character-sheet template. General
+              Excel workbooks cannot be imported. Keep the JSON original because the template cannot
+              hold every detail.
+            </dd>
+          </dl>
+        </section>
+        <section id="faq">
+          <small>05 / SUPPORT</small>
+          <h2>Troubleshooting</h2>
+          <dl>
+            <dt>Why is my roster empty?</dt>
+            <dd>
+              Check the device, browser profile, site address and private browsing mode. Return to
+              the original browser and save JSON there if possible. If site data was cleared,
+              restore a backup. There is no server copy to retrieve.
+            </dd>
+            <dt>Why did the language change?</dt>
+            <dd>
+              Check the first <code>lang</code> value in the URL. A valid en or ja overrides your
+              saved choice. With neither, the first browser language selects Japanese for ja or ja-*
+              and English otherwise. The Language selector updates the URL and saves your choice
+              when storage is available. Names and notes stay as entered.
+            </dd>
+            <dt>Why is a purchase missing after export?</dt>
+            <dd>
+              Look for a pending selection or draft. Finish the purchase and check the export
+              report. Some formats omit information. Compare against the original JSON backup.
+            </dd>
+            <dt>Why will my JSON file not load?</dt>
+            <dd>
+              Check which command produced it. Save JSON goes back into Chummer Web. Export FVTT
+              goes into Foundry’s Chummer importer. A Cocofolia piece belongs on the clipboard.
+            </dd>
+            <dt>How can I report a problem?</dt>
+            <dd>
+              Use the <a href="https://github.com/kenken-trpg/chummer-web/issues">issue tracker</a>.
+              Include the app version, browser, build method, enabled books and steps using a
+              fictional character. Remove private details and shared URLs.
+            </dd>
+          </dl>
+          <a href="#top">Back to the top ↑</a>
+        </section>
+      </main>
+    </div>
+    <footer>
+      Unofficial Shadowrun 5th Edition tool. Screenshots from v0.5.52 with the fictional runner
+      Kite.
+      <a href="https://github.com/kenken-trpg/chummer-web/blob/main/README.en.md"
+        >Project and self-hosting</a
+      >
+      · <a href="https://www.youtube.com/watch?v=apdx_Ii-y9k">Video walkthrough (Japanese)</a>
+    </footer>
+  </body>
+</html>

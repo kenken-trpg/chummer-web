@@ -6,7 +6,7 @@ import { useUiText } from "@/lib/i18n";
  *  the last one. */
 export const REPO_URL = "https://github.com/kenken-trpg/chummer-web";
 export const AUTHOR = "kenken-trpg";
-/** `public/manual/index.html`, reached through the rewrite in `next.config.ts`. */
+/** `public/manual/index.html`, reached through the redirect in `next.config.ts`. */
 export const MANUAL_URL = "/manual";
 /** The narrated walkthrough of character creation on YouTube (Japanese, about
  *  two minutes), recorded with `scripts/record-walkthrough.mjs`. */
@@ -17,12 +17,16 @@ export const VIDEO_URL = "https://www.youtube.com/watch?v=apdx_Ii-y9k";
 export const APP_VERSION = process.env.APP_VERSION ?? "";
 
 export function AppFooter({ version = APP_VERSION }: { version?: string } = {}) {
-  const { ui } = useUiText();
+  const { locale, ui } = useUiText();
   return (
     <footer className="app-footer no-print">
       <span>{ui("app.footer.author", { author: AUTHOR })}</span>
       <span aria-hidden="true">・</span>
-      <a href={MANUAL_URL} target="_blank" rel="noopener noreferrer">
+      <a
+        href={locale === "en" ? "/manual/en" : MANUAL_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {ui("app.footer.manual")}
       </a>
       <span aria-hidden="true">・</span>

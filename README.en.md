@@ -1,14 +1,31 @@
-_[日本語版はこちら / Japanese version](README.md)_
-
-_The Japanese README is the one that is kept current; this translation can lag behind it._
+_[日本語版はこちら / Japanese version](README.md) (the reference for the latest project notes)_
 
 # Chummer Web
 
 An unofficial Shadowrun 5th Edition character creator for the browser. Not affiliated with Catalyst Game Labs or The Topps Company.
 
-Game data and the base translations come from [chummer5a/chummer5a](https://github.com/chummer5a/chummer5a) (GPL-3.0) — its `Chummer/data` and `Chummer/lang` trees. This project is GPL-3.0 as well. The Japanese terminology overlay in `backend/data/ja_overrides/` is mostly hand-translated against the SR5 glossary, with some proper nouns from chumJA (Chummer's SR4-era Japanese translation) and terms cross-checked against [shadowrun5eja](https://github.com/MiyabiRouga/shadowrun5eja) (a Japanese localisation for Foundry VTT's SR5e system). See [`NOTICE.txt`](NOTICE.txt) for the full attribution.
+**[Open Chummer Web in English](https://chummer-web.millionskenken.org/?lang=en)** · [Illustrated player guide](https://kenken-trpg.github.io/chummer-web/en/) · [File and compatibility guide](docs/player-files.en.md)
 
-**Characters are stored in your browser (IndexedDB).** The server only computes derived values and converts `.chum5` files; it never stores a character. Export to JSON or `.chum5` to keep a backup.
+No install or account is required to play on the hosted site. Docker is for running your own copy.
+
+## Your first runner
+
+1. Select **+ New character** from the roster and enter a name. Coming from Chummer5a? Use **Load (JSON/.chum5/.xlsx)** with your `.chum5` or `.chum5lz` instead. Keep the original and read the import report.
+2. In **Priority**, choose sourcebooks with your GM and pick Priority, Sum to Ten, Karma or Life modules (experimental). Set a metatype, allocate attributes and skills, then add qualities, equipment and contacts.
+3. Use **Check** to find remaining issues. Preview **Sheet** or print a PDF. When you are ready to track rewards and advancement, choose **Finish chargen (career)** and review the carryover.
+4. **Save JSON** before leaving. Your roster lives in this browser’s IndexedDB. Clearing site data can erase it. The server processes calculations and conversions without keeping a roster. To move everyone, choose **Character list → Back up all characters**.
+
+![English editor showing the sample ork Kite, the creation tabs and the budget summary](frontend/public/manual/en/img/overview.webp)
+
+| I want to… | Where to start |
+| --- | --- |
+| Follow a build with screenshots | [Quick start](https://kenken-trpg.github.io/chummer-web/en/#start) |
+| Import a desktop save | [Chummer5a migration](docs/player-files.en.md#chummer5a) |
+| Make a mage, technomancer or A.I. | [Special builds](https://kenken-trpg.github.io/chummer-web/en/#special) |
+| Send a sheet to my GM | [Read-only snapshots and privacy](docs/player-files.en.md#sharing) |
+| Play on Foundry | [Export FVTT and Chummer/Data Import](docs/player-files.en.md#foundry-vtt) |
+| Recover a character or fix an import | [Troubleshooting](https://kenken-trpg.github.io/chummer-web/en/#faq) |
+| Run my own server | [Docker setup](#running-it-docker) |
 
 ## A note on language
 
@@ -18,13 +35,17 @@ The first `lang` value (`en` or `ja`) takes priority over your saved choice, fol
 
 Opening a link leaves your saved preference unchanged. Switching languages updates both the URL and your preference. New read-only share links include the current display language.
 
-The interface ships in Japanese and English, switchable in the top bar. Japanese is the reference locale — it is the one that is complete.
+The interface ships in Japanese and English, switchable in the top bar. Japanese is the reference locale. Both languages have an illustrated guide under **How to use**.
 
 In English you get the app's own copy (tabs, buttons, panels, the character sheet including its print layout, and the creation-check messages) plus catalog entries under their original English names, since the Chummer data files are English and the Japanese translation is an overlay on top. The rules engine reports a key and its parameters rather than a sentence, so its wording lives in the frontend dictionary and follows the language switch.
 
 **The Cocofolia and Udonarium exports follow the UI language too**, but default to Japanese: both are Japanese VTTs and the exported piece is pasted into a Japanese table's room. The dice commands themselves are BCDice syntax and read the same either way.
 
 [`docs/i18n.md`](docs/i18n.md) explains the two string layers and how to add a locale.
+
+## Credits and licensing
+
+Game data and the base translations come from [chummer5a/chummer5a](https://github.com/chummer5a/chummer5a) (GPL-3.0) — its `Chummer/data` and `Chummer/lang` trees. This project is GPL-3.0 as well. The Japanese terminology overlay in `backend/data/ja_overrides/` is mostly hand-translated against the SR5 glossary, with some proper nouns from chumJA (Chummer's SR4-era Japanese translation) and terms cross-checked against [shadowrun5eja](https://github.com/MiyabiRouga/shadowrun5eja) (a Japanese localisation for Foundry VTT's SR5e system). See [`NOTICE.txt`](NOTICE.txt) for the full attribution.
 
 ## Running it (Docker)
 
@@ -185,6 +206,10 @@ Chummer5a saves (`.chum5` and `.chum5lz`) can be imported. This is best-effort: 
 
 ## Exporting to a VTT
 
+For Foundry VTT with shadowrun5e, use **Export → Export FVTT** and then **Chummer/Data Import** in the Actors directory. See the [import instructions and known omissions](docs/player-files.en.md#foundry-vtt).
+
+### Cocofolia and Udonarium
+
 A character can go out as a piece for Cocofolia or Udonarium. Both target BCDice's
 `ShadowRun5` dice syntax.
 
@@ -202,7 +227,6 @@ A character can go out as a piece for Cocofolia or Udonarium. Both target BCDice
   blocks, with an attack for each mounted gun in each of them. The piloting skill is a
   single variable starting at the best one the runner has, since which skill a drone
   wants is not in the data; the others are defined too, so switching is one line.
-- **Foundry VTT**: JSON for the `shadowrun5e` system's Chummer importer.
 
 ## Importing and exporting the character-sheet template
 

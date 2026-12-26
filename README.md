@@ -1,4 +1,4 @@
-_[English version / 英語版はこちら](README.en.md)_
+_[English version / 英語版はこちら](README.en.md) · [English player guide](https://kenken-trpg.github.io/chummer-web/en/)_
 
 # Chummer Web
 

@@ -13,14 +13,27 @@ const { chromium, expect } = require("@playwright/test");
 const sharp = require("sharp");
 
 const origin = process.env.MANUAL_ORIGIN || "http://127.0.0.1:3100";
+const english = process.argv.includes("--en");
 const output = fileURLToPath(
-  new URL("../frontend/public/manual/img/", import.meta.url),
+  new URL(
+    english
+      ? "../frontend/public/manual/en/img/"
+      : "../frontend/public/manual/img/",
+    import.meta.url,
+  ),
 );
+mkdirSync(output, { recursive: true });
 const browser = await chromium.launch();
 try {
+  await capture();
+} finally {
+  await browser.close();
+}
+
+async function capture() {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1000 },
-    locale: "ja-JP",
+    locale: english ? "en-US" : "ja-JP",
   });
   const api = async (path, data) => {
     const response = data
@@ -91,7 +104,9 @@ try {
   const open = async (ch) => {
     await page.goto(origin);
     await expect(
-      page.getByRole("textbox", { name: "キャラクター名" }),
+      page.getByRole("textbox", {
+        name: english ? "Character name" : "キャラクター名",
+      }),
     ).toBeVisible();
     await page.evaluate(async (ch) => {
       const db = await new Promise((resolve, reject) => {
@@ -117,9 +132,26 @@ try {
     }, ch);
     await page.reload();
     await expect(
-      page.getByRole("textbox", { name: "キャラクター名" }),
+      page.getByRole("textbox", {
+        name: english ? "Character name" : "キャラクター名",
+      }),
     ).toHaveValue(ch.name);
   };
+  if (english) {
+    Object.assign(character, {
+      name: "Kite",
+      sex: "Male",
+      concept: "Street bodyguard",
+      player_name: "Sam",
+      appearance: "An ork in a black jacket.",
+      background: "A fixer brought him into the shadows.",
+      notes: "Example for the player guide.",
+    });
+    Object.assign(character.contacts[0], {
+      name: "Mr. Johnson",
+      role: "Fixer",
+    });
+  }
   await open(character);
   await page.evaluate(() => document.fonts.ready);
   // `options` go to Playwright's screenshot: a `clip` for a shot that spans
@@ -140,8 +172,51 @@ try {
       .click();
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.evaluate(() => document.fonts.ready);
-    await expect(page.getByText("読み込み中…", { exact: true })).toHaveCount(0);
+    await expect(
+      page.getByText(english ? "Loading…" : "読み込み中…", { exact: true }),
+    ).toHaveCount(0);
   };
+  if (english) {
+    await tab("Priority");
+    await shot("overview");
+    for (const [key, label] of Object.entries({
+      priority: "Priority",
+      meta: "Metatype",
+      attrs: "Attributes",
+      skills: "Skills",
+      qualities: "Qualities",
+      cyber: "Cyberware",
+      bio: "Bioware",
+      gear: "Gear",
+      contacts: "Contacts",
+      martial: "Martial Arts",
+      check: "Check",
+      sheet: "Sheet",
+    })) {
+      await tab(label);
+      await page.locator("nav.tabs").evaluate((el) => el.scrollIntoView());
+      await shot(key);
+    }
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page
+      .locator(".toolbar .menu")
+      .getByRole("button", { name: /^Export/ })
+      .first()
+      .click();
+    await shot("export", page.locator(".menu-body"));
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("button", { name: "Finish chargen (career)", exact: true })
+      .click();
+    const review = page.getByRole("region", {
+      name: "Review character creation",
+    });
+    await expect(review).toBeVisible();
+    await page.evaluate(() => document.activeElement?.blur());
+    await shot("review", review);
+    return;
+  }
+
   // Short animations for the steps a still cannot show: the order of the
   // clicks, and what changes after each. Playwright's screenshots carry no
   // cursor, so the control about to be pressed gets an outline for one frame
@@ -389,7 +464,9 @@ try {
     );
     await (await chooser).setFiles(chum5);
     await expect(
-      page.getByRole("textbox", { name: "キャラクター名" }),
+      page.getByRole("textbox", {
+        name: "キャラクター名",
+      }),
     ).toHaveValue("カイト");
     await expect(page.getByText("読み込み中…", { exact: true })).toHaveCount(0);
     // focus stays on 読込 after the picker closes, and its help opens on focus
@@ -733,6 +810,4 @@ try {
   await page.getByRole("button", { name: "内訳を見る" }).click();
   await shot("ui-settings-folder", page.locator(".settings-picker"));
   rmSync(table, { recursive: true, force: true });
-} finally {
-  await browser.close();
 }
