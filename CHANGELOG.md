@@ -3,6 +3,12 @@
 Notable changes. Format follows [Keep a Changelog](https://keepachangelog.com/);
 self-hosters can pin to a tag instead of tracking `main`.
 
+## [0.5.53] — 2026-12-26
+
+### Added
+
+- **英語版プレイヤーガイド**を追加しました。英語画面の「How to use」から、画像付きの作成手順、保存・移行、共有、Foundry VTT への書き出しを確認できます。
+
 ## [0.5.52] — 2026-12-25
 
 ### Added
@@ -3239,7 +3245,8 @@ First tagged release.
 - One-container Docker image (Caddy + uvicorn + Next standalone) published to
   GHCR; `make up` / `compose.yaml` for local self-hosting.
 
-[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.52...HEAD
+[Unreleased]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.53...HEAD
+[0.5.53]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.52...v0.5.53
 [0.5.52]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.51...v0.5.52
 [0.5.51]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.50...v0.5.51
 [0.5.50]: https://github.com/kenken-trpg/chummer-web/compare/v0.5.49...v0.5.50
